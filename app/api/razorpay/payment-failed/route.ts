@@ -1,8 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { recordPaymentFailure } from "@/lib/payment/record-failure";
+import { getCustomerSession } from "@/lib/auth/customer-session-server";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function POST(req: NextRequest) {
   try {
+    const customerSession = await getCustomerSession();
+    if (!customerSession || !customerSession.user?.id) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized." },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json().catch(() => null);
 
     if (!body || typeof body !== "object") {
@@ -27,13 +39,71 @@ export async function POST(req: NextRequest) {
       error_reason,
     } = body;
 
-    if (!orderId && !orderNumber && !razorpay_order_id) {
+    const trimmedOrderId = typeof orderId === "string" ? orderId.trim() : "";
+    const trimmedOrderNumber = typeof orderNumber === "string" ? orderNumber.trim() : "";
+    const trimmedRzpOrderId = typeof razorpay_order_id === "string" ? razorpay_order_id.trim() : "";
+
+    if (!trimmedOrderId && !trimmedOrderNumber && !trimmedRzpOrderId) {
       return NextResponse.json(
         {
           success: false,
           error: "Missing required order identifier (orderId, orderNumber, or razorpay_order_id).",
         },
         { status: 400 }
+      );
+    }
+
+    // Verify order exists and belongs to the authenticated customer before mutating state
+    const supabase = createServerSupabaseClient();
+    let targetOrder: { id: string; order_number: string; user_id: string | null } | null = null;
+
+    if (trimmedOrderId) {
+      if (UUID_REGEX.test(trimmedOrderId)) {
+        const { data } = await supabase
+          .from("orders")
+          .select("id, order_number, user_id")
+          .eq("id", trimmedOrderId)
+          .maybeSingle();
+        if (data) targetOrder = data;
+      } else if (!trimmedOrderNumber) {
+        const { data } = await supabase
+          .from("orders")
+          .select("id, order_number, user_id")
+          .eq("order_number", trimmedOrderId)
+          .maybeSingle();
+        if (data) targetOrder = data;
+      }
+    }
+
+    if (!targetOrder && trimmedOrderNumber) {
+      const { data } = await supabase
+        .from("orders")
+        .select("id, order_number, user_id")
+        .eq("order_number", trimmedOrderNumber)
+        .maybeSingle();
+      if (data) targetOrder = data;
+    }
+
+    if (!targetOrder && trimmedRzpOrderId) {
+      const { data } = await supabase
+        .from("orders")
+        .select("id, order_number, user_id")
+        .eq("razorpay_order_id", trimmedRzpOrderId)
+        .maybeSingle();
+      if (data) targetOrder = data;
+    }
+
+    if (!targetOrder) {
+      return NextResponse.json(
+        { success: false, error: "Order not found." },
+        { status: 404 }
+      );
+    }
+
+    if (targetOrder.user_id !== customerSession.user.id) {
+      return NextResponse.json(
+        { success: false, error: "Forbidden." },
+        { status: 403 }
       );
     }
 
@@ -47,11 +117,11 @@ export async function POST(req: NextRequest) {
     };
 
     const result = await recordPaymentFailure({
-      orderId: typeof orderId === "string" ? orderId : undefined,
-      orderNumber: typeof orderNumber === "string" ? orderNumber : undefined,
-      razorpay_order_id: typeof razorpay_order_id === "string" ? razorpay_order_id : undefined,
-      razorpay_payment_id: typeof razorpay_payment_id === "string" ? razorpay_payment_id : undefined,
-      razorpay_signature: typeof razorpay_signature === "string" ? razorpay_signature : null,
+      orderId: targetOrder.id,
+      orderNumber: targetOrder.order_number,
+      razorpay_order_id: trimmedRzpOrderId || undefined,
+      razorpay_payment_id: typeof razorpay_payment_id === "string" ? razorpay_payment_id.trim() || undefined : undefined,
+      razorpay_signature: typeof razorpay_signature === "string" ? razorpay_signature.trim() || null : null,
       error: normalizedError,
       rawPayload: body,
       source: "client",

@@ -156,9 +156,9 @@ export async function handleCreatePaymentOrder(
     }
 
     const amountInPaise = Math.round(dbTotal * 100);
-    if (amountInPaise <= 0) {
+    if (amountInPaise < 100) {
       return NextResponse.json(
-        { success: false, error: "Order total rounded to zero paise." },
+        { success: false, error: "Order total must be at least 100 paise (₹1.00)." },
         { status: 400 }
       );
     }
@@ -379,7 +379,14 @@ export async function handleCreatePaymentOrder(
           razorpayOrder = await razorpay.orders.create(options);
         } catch (gatewayErr: unknown) {
           console.error("[Payment Create-Order] Razorpay order creation failed:", gatewayErr);
-          const message = gatewayErr instanceof Error ? gatewayErr.message : "Payment gateway error";
+          const errObj = gatewayErr as {
+            message?: string;
+            error?: { description?: string; code?: string };
+          } | null;
+          const message =
+            gatewayErr instanceof Error
+              ? gatewayErr.message
+              : errObj?.error?.description || errObj?.message || "Payment gateway error";
           return {
             status: 502,
             data: { success: false, error: message },

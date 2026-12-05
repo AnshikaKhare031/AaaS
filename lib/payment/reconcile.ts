@@ -56,9 +56,10 @@ export async function reconcileOrderPayment({
     };
   }
 
-  // Mismatch check: Ensure razorpay_order_id matches if already set on existingOrder
+  // Strict match check: Order must already have a non-empty razorpay_order_id matching the incoming razorpay_order_id
   if (
-    existingOrder.razorpay_order_id &&
+    typeof existingOrder.razorpay_order_id !== "string" ||
+    existingOrder.razorpay_order_id.trim() === "" ||
     existingOrder.razorpay_order_id !== razorpay_order_id
   ) {
     console.error(
