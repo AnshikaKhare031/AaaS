@@ -5,7 +5,7 @@ export function ProductCardSkeleton() {
   return (
     <div className="flex flex-col bg-[#FFF9F2] border border-[#D9C4B0] overflow-hidden shadow-none">
       {/* Image Placeholder */}
-      <div className="relative aspect-[3/4] w-full skeleton-shimmer bg-[#F8EEE2]" />
+      <div className="relative aspect-square w-full skeleton-shimmer bg-[#F8EEE2]" />
 
       {/* Content Area */}
       <div className="p-4 flex flex-col flex-grow justify-between space-y-4">
@@ -69,7 +69,7 @@ export function ProductDetailsSkeleton() {
         
         {/* Left Column: Image placeholder */}
         <div className="lg:col-span-6 w-full">
-          <div className="aspect-[4/5] w-full skeleton-shimmer bg-[#F8EEE2] border border-[#D9C4B0]/60 max-h-[460px] sm:max-h-none" />
+          <div className="aspect-square w-full max-w-[460px] lg:max-w-[580px] mx-auto skeleton-shimmer bg-[#F8EEE2] border border-[#D9C4B0]/60 max-h-[460px] lg:max-h-[580px]" />
         </div>
 
         {/* Right Column: Metadata */}
@@ -152,7 +152,7 @@ export function HomepageSkeleton() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
           {Array.from({ length: 4 }).map((_, idx) => (
             <div key={idx} className="flex flex-col bg-[#FFF9F2] border border-[#D9C4B0]/60 overflow-hidden p-6 space-y-4">
-              <div className="aspect-[4/5] skeleton-shimmer bg-[#F8EEE2]" />
+              <div className="aspect-square skeleton-shimmer bg-[#F8EEE2]" />
               <div className="h-5 w-3/4 skeleton-shimmer bg-[#D9C4B0]/40" />
               <div className="h-3.5 w-full skeleton-shimmer bg-[#D9C4B0]/30" />
               <div className="h-3.5 w-20 skeleton-shimmer bg-[#D9C4B0]/30" />
@@ -204,7 +204,7 @@ export function CheckoutSkeleton() {
             <div className="h-6 w-40 skeleton-shimmer bg-[#D9C4B0]/50 border-b border-[#D9C4B0]/60 pb-3" />
             <div className="space-y-3">
               <div className="flex gap-4 items-center">
-                <div className="aspect-[3/4] w-12 skeleton-shimmer bg-[#F8EEE2] border border-[#D9C4B0]/40" />
+                <div className="aspect-square w-12 skeleton-shimmer bg-[#F8EEE2] border border-[#D9C4B0]/40" />
                 <div className="space-y-1.5 flex-grow">
                   <div className="h-4 w-32 skeleton-shimmer bg-[#D9C4B0]/40" />
                   <div className="h-3 w-20 skeleton-shimmer bg-[#D9C4B0]/30" />

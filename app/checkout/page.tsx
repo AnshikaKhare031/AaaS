@@ -1084,7 +1084,7 @@ function CheckoutContent() {
                   const lineTotal = item.product.price * item.quantity;
                   return (
                     <div key={item.product.id} className="flex gap-4 py-4 first:pt-0 last:pb-0 items-center">
-                      <div className="relative aspect-[3/4] w-12 overflow-hidden border border-[#D9C4B0] bg-[#F8EEE2] shrink-0">
+                      <div className="relative aspect-square w-12 overflow-hidden border border-[#D9C4B0] bg-[#F8EEE2] shrink-0">
                         <Image
                           src={item.product.image_url}
                           alt={item.product.name || item.product.title || "Product"}

@@ -29,13 +29,13 @@ export default function ProductCard({ product }: ProductCardProps) {
         className="flex flex-col bg-[#FFF9F2] rounded-2xl border border-[#D9C4B0] overflow-hidden shadow-none hover:border-[#722F37] hover:shadow-[0_8px_24px_rgba(84,27,27,0.06)] transition-all duration-300 cursor-pointer h-full"
       >
         {/* Product Image Frame */}
-        <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F8EEE2] p-2.5 sm:p-3 flex items-center justify-center">
+        <div className="relative aspect-square w-full overflow-hidden bg-[#F8EEE2]">
           <Image
             src={product.image_url}
             alt={productName}
             fill
             onLoad={() => setImgLoaded(true)}
-            className={`object-contain p-2 transition-transform duration-700 ease-out group-hover:scale-104 ${
+            className={`object-cover object-center transition-transform duration-700 ease-out group-hover:scale-104 ${
               imgLoaded ? "opacity-100" : "opacity-0"
             }`}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
