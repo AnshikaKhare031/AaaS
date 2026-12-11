@@ -1,7 +1,7 @@
 import React from "react";
 import PolicyLayout from "@/components/Policy/PolicyLayout";
 import { getCanonicalUrl, siteConfig } from "@/lib/seo";
-import { generateBreadcrumbSchema } from "@/lib/schema";
+import { generateBreadcrumbSchema, serializeJsonLd } from "@/lib/schema";
 import { contactConfig } from "@/lib/contact";
 import type { Metadata } from "next";
 
@@ -28,7 +28,7 @@ export default function PrivacyPolicyPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbsSchema) }}
       />
       <PolicyLayout title="Privacy Policy" lastUpdated={lastUpdatedDate}>
       <div className="space-y-6 font-sans text-sm md:text-base leading-relaxed text-[#3B241C]/85">
@@ -73,10 +73,10 @@ export default function PrivacyPolicyPage() {
             3. Secure Payment Processing
           </h3>
           <p>
-            We process customer checkouts securely using **Razorpay**. 
+            We process customer checkouts securely using <strong>Razorpay</strong>.
           </p>
           <p className="mt-2">
-            All credit card, debit card, UPI, and banking details are captured directly by Razorpay&apos;s secure payment gateway interface. **AaaS does not collect, access, or store any card numbers, account passwords, or transaction pins on our servers.**
+            All credit card, debit card, UPI, and banking details are captured directly by Razorpay&apos;s secure payment gateway interface. <strong>AaaS does not collect, access, or store any card numbers, account passwords, or transaction pins on our servers.</strong>
           </p>
         </div>
 
@@ -86,7 +86,7 @@ export default function PrivacyPolicyPage() {
             4. Cart Persistence & Analytics
           </h3>
           <p>
-            We utilize standard browser local storage (`localStorage`) to persist your shopping cart items across tab updates or system refreshes. This data does not contain identifiable credentials and remains strictly within your browser. We do not use intrusive tracking cookies.
+            We utilize standard browser local storage (<code className="px-1.5 py-0.5 rounded bg-[#EBCDB8]/40 text-[#541B1B] text-xs font-mono">localStorage</code>) to persist your shopping cart items across tab updates or system refreshes. This data does not contain identifiable credentials and remains strictly within your browser. We do not use intrusive tracking cookies.
           </p>
         </div>
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Loader2, Mail } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { getSafeRedirectPath } from "@/lib/auth/redirect";
 
 function ForgotPasswordContent() {
   const searchParams = useSearchParams();
@@ -12,7 +13,7 @@ function ForgotPasswordContent() {
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
-  const nextPath = searchParams.get("next") || "/profile";
+  const nextPath = getSafeRedirectPath(searchParams.get("next"), "/profile");
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();

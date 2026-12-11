@@ -4,6 +4,14 @@ import { SupabaseClient } from "@supabase/supabase-js";
 import { getCustomerSession } from "@/lib/auth/customer-session-server";
 import { getActiveProductsServer } from "@/lib/supabase/products-server";
 import { calculateShipping } from "@/lib/shipping";
+import {
+  isNonEmptyString,
+  isValidEmail,
+  isValidIndianPhone,
+  isValidPinCode,
+  isValidUuid,
+  parseJsonObject,
+} from "@/lib/utils/validation";
 
 // Helper to generate a sequential order number
 async function generateOrderNumber(supabase: SupabaseClient): Promise<string> {
@@ -42,8 +50,15 @@ async function generateOrderNumber(supabase: SupabaseClient): Promise<string> {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { customer, address, items } = body;
+    const parsed = await parseJsonObject(req);
+    if (!parsed.ok) {
+      return NextResponse.json(
+        { success: false, error: "Invalid JSON request body." },
+        { status: 400 }
+      );
+    }
+
+    const { customer: rawCustomer, address: rawAddress, items } = parsed.data;
     const customerSession = await getCustomerSession();
 
     if (!customerSession) {
@@ -53,30 +68,59 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 1. Validation: Required customer fields exist
-    if (!customer || !customer.fullName || !customer.email || !customer.phone) {
+    if (!rawCustomer || typeof rawCustomer !== "object" || Array.isArray(rawCustomer)) {
       return NextResponse.json(
-        { success: false, error: "Missing customer information (fullName, email, phone)." },
+        { success: false, error: "Invalid customer information." },
         { status: 400 }
       );
     }
+    const customer = rawCustomer as Record<string, unknown>;
 
-    // 2. Validation: Required shipping address fields exist
+    // 1. Validation: Required customer fields exist with valid formats
     if (
-      !address ||
-      !address.houseFlat ||
-      !address.street ||
-      !address.city ||
-      !address.state ||
-      !address.pinCode
+      !isNonEmptyString(customer.fullName, 120) ||
+      !isValidEmail(customer.email) ||
+      !isValidIndianPhone(customer.phone)
     ) {
       return NextResponse.json(
-        { success: false, error: "Missing required shipping address details." },
+        { success: false, error: "Invalid or missing customer information (fullName, email, phone)." },
         { status: 400 }
       );
     }
 
-    // 3. Validation: Items array is not empty
+    if (!rawAddress || typeof rawAddress !== "object" || Array.isArray(rawAddress)) {
+      return NextResponse.json(
+        { success: false, error: "Invalid shipping address details." },
+        { status: 400 }
+      );
+    }
+    const address = rawAddress as Record<string, unknown>;
+
+    // 2. Validation: Required shipping address fields exist with valid formats
+    const rawHouseFlat = address.houseFlat ?? address.shipping_address ?? address.address_line1;
+    const rawCity = address.city ?? address.shipping_city;
+    const rawState = address.state ?? address.shipping_state;
+    const rawPinCode = address.pinCode ?? address.pincode ?? address.shipping_pincode;
+
+    if (
+      !isNonEmptyString(rawHouseFlat, 300) ||
+      (address.street !== undefined && typeof address.street !== "string") ||
+      (address.landmark !== undefined && address.landmark !== null && typeof address.landmark !== "string") ||
+      !isNonEmptyString(rawCity, 100) ||
+      !isNonEmptyString(rawState, 100) ||
+      !isValidPinCode(rawPinCode)
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid or missing shipping address details." },
+        { status: 400 }
+      );
+    }
+
+    const customerFullName = customer.fullName.trim();
+    const customerEmail = customer.email.trim();
+    const customerPhone = customer.phone.trim();
+
+    // 3. Validation: Items array is not empty and contains valid UUID product IDs + integer quantities
     if (!Array.isArray(items) || items.length === 0) {
       return NextResponse.json(
         { success: false, error: "Items list cannot be empty." },
@@ -87,14 +131,17 @@ export async function POST(req: NextRequest) {
     // 4. Trust only the product ID and quantity from the client. Price, title,
     // and every other product detail is re-fetched from the database so that
     // the amount actually charged can never be set by the request body.
-    const requestedItems = items.map((item: { product?: { id?: string }; quantity?: number }) => ({
-      productId: item?.product?.id,
-      quantity: Number(item?.quantity),
-    }));
+    const requestedItems = items.map((item: unknown) => {
+      const record = item && typeof item === "object" ? (item as { product?: { id?: unknown }; quantity?: unknown }) : {};
+      return {
+        productId: record.product?.id,
+        quantity: Number(record.quantity),
+      };
+    });
 
     const hasInvalidItem = requestedItems.some(
       ({ productId, quantity }) =>
-        !productId || !Number.isInteger(quantity) || quantity < 1 || quantity > 99
+        !isValidUuid(productId) || !Number.isInteger(quantity) || quantity < 1 || quantity > 99
     );
 
     if (hasInvalidItem) {
@@ -132,7 +179,7 @@ export async function POST(req: NextRequest) {
     await ensureCustomerProfile(
       customerSession.user.id,
       customerSession.user.email,
-      customer.fullName || customerSession.user.fullName
+      customerFullName || customerSession.user.fullName
     );
 
     // Insert order into Supabase with retry logic for unique constraint violations
@@ -147,15 +194,23 @@ export async function POST(req: NextRequest) {
       const orderNumber = await generateOrderNumber(supabase);
 
       const shippingAddressStr = (
-        address.shipping_address ||
-        [address.houseFlat, address.street, address.landmark].filter(Boolean).join(", ") ||
-        address.address_line1 ||
-        ""
+        typeof address.shipping_address === "string" && address.shipping_address.trim()
+          ? address.shipping_address
+          : [address.houseFlat, address.street, address.landmark]
+              .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
+              .join(", ") ||
+            (typeof address.address_line1 === "string" ? address.address_line1 : "")
       ).trim();
-      const shippingCity = (address.shipping_city || address.city || "").trim();
-      const shippingState = (address.shipping_state || address.state || "").trim();
-      const shippingPincode = (address.shipping_pincode || address.pinCode || address.pincode || "").trim();
-      const shippingCountry = (address.shipping_country || address.country || "India").trim();
+      const shippingCity = (rawCity as string).trim();
+      const shippingState = (rawState as string).trim();
+      const shippingPincode = (rawPinCode as string).trim();
+      const shippingCountry = (
+        typeof address.shipping_country === "string" && address.shipping_country.trim()
+          ? address.shipping_country
+          : typeof address.country === "string" && address.country.trim()
+          ? address.country
+          : "India"
+      ).trim();
       const shippingFee = calculateShipping(subtotal);
 
       // Prepare Database Record structure matching live orders schema
@@ -163,12 +218,12 @@ export async function POST(req: NextRequest) {
         order_number: orderNumber,
         user_id: customerSession.user.id,
         customer_id: customerSession.user.id,
-        customer_name: customer.fullName.trim(),
-        customer_email: customer.email.trim(),
-        customer_phone: customer.phone.trim(),
-        shipping_name: customer.fullName.trim(),
-        shipping_email: customer.email.trim(),
-        shipping_phone: customer.phone.trim(),
+        customer_name: customerFullName,
+        customer_email: customerEmail,
+        customer_phone: customerPhone,
+        shipping_name: customerFullName,
+        shipping_email: customerEmail,
+        shipping_phone: customerPhone,
         shipping_address: shippingAddressStr,
         shipping_city: shippingCity,
         shipping_state: shippingState,
@@ -234,8 +289,15 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { orderId, payment_status, customer, address } = body;
+    const parsed = await parseJsonObject(req);
+    if (!parsed.ok) {
+      return NextResponse.json(
+        { success: false, error: "Invalid JSON request body." },
+        { status: 400 }
+      );
+    }
+
+    const { orderId, payment_status, customer: rawCustomer, address: rawAddress } = parsed.data;
     const customerSession = await getCustomerSession();
 
     if (!customerSession) {
@@ -245,9 +307,9 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    if (!orderId || !payment_status) {
+    if (!isValidUuid(orderId) || typeof payment_status !== "string") {
       return NextResponse.json(
-        { success: false, error: "Missing required fields: orderId and payment_status." },
+        { success: false, error: "Valid orderId (UUID) and payment_status are required." },
         { status: 400 }
       );
     }
@@ -265,37 +327,72 @@ export async function PATCH(req: NextRequest) {
       updated_at: new Date().toISOString(),
     };
 
-    if (customer) {
-      if (customer.fullName) {
+    if (rawCustomer !== undefined) {
+      if (!rawCustomer || typeof rawCustomer !== "object" || Array.isArray(rawCustomer)) {
+        return NextResponse.json({ success: false, error: "Invalid customer payload." }, { status: 400 });
+      }
+      const customer = rawCustomer as Record<string, unknown>;
+      if (customer.fullName !== undefined) {
+        if (!isNonEmptyString(customer.fullName, 120)) {
+          return NextResponse.json({ success: false, error: "Invalid customer fullName." }, { status: 400 });
+        }
         updateFields.customer_name = customer.fullName.trim();
         updateFields.shipping_name = customer.fullName.trim();
       }
-      if (customer.email) {
+      if (customer.email !== undefined) {
+        if (!isValidEmail(customer.email)) {
+          return NextResponse.json({ success: false, error: "Invalid customer email." }, { status: 400 });
+        }
         updateFields.customer_email = customer.email.trim();
         updateFields.shipping_email = customer.email.trim();
       }
-      if (customer.phone) {
+      if (customer.phone !== undefined) {
+        if (!isValidIndianPhone(customer.phone)) {
+          return NextResponse.json({ success: false, error: "Invalid customer phone." }, { status: 400 });
+        }
         updateFields.customer_phone = customer.phone.trim();
         updateFields.shipping_phone = customer.phone.trim();
       }
     }
 
-    if (address) {
+    if (rawAddress !== undefined) {
+      if (!rawAddress || typeof rawAddress !== "object" || Array.isArray(rawAddress)) {
+        return NextResponse.json({ success: false, error: "Invalid address payload." }, { status: 400 });
+      }
+      const address = rawAddress as Record<string, unknown>;
       const addrStr = (
-        address.shipping_address ||
-        [address.houseFlat, address.street, address.landmark].filter(Boolean).join(", ") ||
-        address.address_line1 ||
-        ""
+        typeof address.shipping_address === "string" && address.shipping_address.trim()
+          ? address.shipping_address
+          : [address.houseFlat, address.street, address.landmark]
+              .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
+              .join(", ") ||
+            (typeof address.address_line1 === "string" ? address.address_line1 : "")
       ).trim();
       if (addrStr) updateFields.shipping_address = addrStr;
-      if (address.city || address.shipping_city) {
-        updateFields.shipping_city = (address.city || address.shipping_city).trim();
+
+      const cityVal = address.city ?? address.shipping_city;
+      if (cityVal !== undefined) {
+        if (!isNonEmptyString(cityVal, 100)) {
+          return NextResponse.json({ success: false, error: "Invalid city." }, { status: 400 });
+        }
+        updateFields.shipping_city = cityVal.trim();
       }
-      if (address.state || address.shipping_state) {
-        updateFields.shipping_state = (address.state || address.shipping_state).trim();
+
+      const stateVal = address.state ?? address.shipping_state;
+      if (stateVal !== undefined) {
+        if (!isNonEmptyString(stateVal, 100)) {
+          return NextResponse.json({ success: false, error: "Invalid state." }, { status: 400 });
+        }
+        updateFields.shipping_state = stateVal.trim();
       }
-      const pin = address.pinCode || address.pincode || address.shipping_pincode;
-      if (pin) updateFields.shipping_pincode = pin.trim();
+
+      const pin = address.pinCode ?? address.pincode ?? address.shipping_pincode;
+      if (pin !== undefined) {
+        if (!isValidPinCode(pin)) {
+          return NextResponse.json({ success: false, error: "Invalid PIN code." }, { status: 400 });
+        }
+        updateFields.shipping_pincode = pin.trim();
+      }
     }
 
 
@@ -305,7 +402,7 @@ export async function PATCH(req: NextRequest) {
     const { data: existingOrder } = await supabase
       .from("orders")
       .select("id, order_number, payment_status")
-      .eq("id", orderId)
+      .eq("id", orderId.trim())
       .eq("user_id", customerSession.user.id)
       .maybeSingle();
 
@@ -328,7 +425,7 @@ export async function PATCH(req: NextRequest) {
     const { data: updatedOrder, error: updateError } = await supabase
       .from("orders")
       .update(updateFields)
-      .eq("id", orderId)
+      .eq("id", orderId.trim())
       .eq("user_id", customerSession.user.id)
       .neq("payment_status", "paid")
       .select("id, order_number, payment_status")

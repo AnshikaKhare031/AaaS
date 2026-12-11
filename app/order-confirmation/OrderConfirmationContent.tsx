@@ -14,6 +14,35 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { SHIPPING_FREE_THRESHOLD, SHIPPING_FLAT_CHARGE } from "@/lib/shipping";
+import { getCanonicalCategoryName } from "@/lib/constants/categories";
+
+const LEGACY_CATEGORY_LABELS: Record<string, string> = {
+  crochet: "Handmade Crochet",
+  mdf: "MDF Craft",
+  pouch: "Handmade Pouch",
+  pouches: "Handmade Pouches",
+  magnet: "Crochet Magnet",
+  magnets: "Crochet Magnets",
+  rakhi: "Handmade Rakhi",
+  rakhis: "Handmade Rakhis",
+};
+
+function formatOrderCategory(category?: string | null): string {
+  const trimmed = (category || "").trim();
+  if (!trimmed) return "Handcrafted";
+
+  const canonical = getCanonicalCategoryName(trimmed);
+  if (canonical) return canonical;
+
+  const lower = trimmed.toLowerCase();
+  if (LEGACY_CATEGORY_LABELS[lower]) {
+    return LEGACY_CATEGORY_LABELS[lower];
+  }
+
+  return trimmed
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
 
 interface OrderConfirmationContentProps {
   orderNumber: string | undefined;
@@ -252,15 +281,7 @@ export default function OrderConfirmationContent({ orderNumber }: OrderConfirmat
                         <div className="space-y-1 min-w-0">
                           <h4 className="font-serif font-medium text-sm sm:text-base text-[#541B1B] truncate">{item.product.name || item.product.title}</h4>
                           <p className="text-[11px] text-[#8B454B] font-medium uppercase tracking-wider">
-                            {item.product.category === "crochet"
-                              ? "Handmade Crochet"
-                              : item.product.category === "mdf" 
-                              ? "MDF Craft" 
-                              : item.product.category === "pouch" 
-                              ? "Handmade Pouch" 
-                              : item.product.category === "magnet" 
-                              ? "Crochet Magnet" 
-                              : "Handmade Rakhi"}
+                            {formatOrderCategory(item.product.category)}
                           </p>
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#3B241C]">
                             <span>Qty: {item.quantity}</span>
@@ -305,7 +326,9 @@ export default function OrderConfirmationContent({ orderNumber }: OrderConfirmat
                 </div>
                 <div className="space-y-0.5">
                   <p className="text-[10px] uppercase tracking-[0.15em] text-[#8B454B] font-medium">Destination</p>
-                  <p className="font-medium text-[#541B1B]">{order.house_flat}, {order.street}</p>
+                  <p className="font-medium text-[#541B1B]">
+                    {[order.house_flat, order.street].filter(Boolean).join(", ")}
+                  </p>
                   {order.landmark && (
                     <p className="text-xs text-[#8B454B] italic mt-0.5">
                       Landmark: {order.landmark}

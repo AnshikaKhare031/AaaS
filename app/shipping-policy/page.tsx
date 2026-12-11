@@ -2,7 +2,7 @@ import React from "react";
 import PolicyLayout from "@/components/Policy/PolicyLayout";
 import { SHIPPING_FREE_THRESHOLD, SHIPPING_FLAT_CHARGE } from "@/lib/shipping";
 import { getCanonicalUrl, siteConfig } from "@/lib/seo";
-import { generateBreadcrumbSchema } from "@/lib/schema";
+import { generateBreadcrumbSchema, serializeJsonLd } from "@/lib/schema";
 import { contactConfig } from "@/lib/contact";
 import type { Metadata } from "next";
 
@@ -29,7 +29,7 @@ export default function ShippingPolicyPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbsSchema) }}
       />
       <PolicyLayout title="Shipping Policy" lastUpdated={lastUpdatedDate}>
       <div className="space-y-6 font-sans text-sm md:text-base leading-relaxed text-[#3B241C]/85">
@@ -60,8 +60,8 @@ export default function ShippingPolicyPage() {
             Unlike mass-produced items, our crochet pieces and custom heirlooms are created by hand with patience and care.
           </p>
           <ul className="list-disc pl-5 space-y-1 mt-2">
-            <li><strong>Standard Orders:</strong> Processed and packed within **2 to 4 business days** from payment confirmation.</li>
-            <li><strong>Customized/Personalized Orders:</strong> May require **4 to 6 business days** for custom crochet stitch completion and finishing before packaging.</li>
+            <li><strong>Standard Orders:</strong> Processed and packed within <strong>2 to 4 business days</strong> from payment confirmation.</li>
+            <li><strong>Customized/Personalized Orders:</strong> May require <strong>4 to 6 business days</strong> for custom crochet stitch completion and finishing before packaging.</li>
           </ul>
         </div>
 
@@ -90,7 +90,7 @@ export default function ShippingPolicyPage() {
             4. Order Tracking
           </h3>
           <p>
-            As soon as your package is dispatched, we send you a confirmation message with the shipment details and courier tracking information. You can track your shipment status in real time using our public <a href="/track-order" className="text-[#541B1B] hover:text-[#722F37] underline font-semibold">Track Order</a> page by entering your Order Number and Email Address.
+            As soon as your package is dispatched, we send you a confirmation message with the shipment details and courier tracking information. You can track your shipment status in real time by signing in to your patron account and visiting our <a href="/track-order" className="text-[#541B1B] hover:text-[#722F37] underline font-semibold">Track Order</a> page with your Order Number and registered Email Address.
           </p>
         </div>
 

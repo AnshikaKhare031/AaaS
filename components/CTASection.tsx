@@ -24,16 +24,26 @@ function WhatsAppIcon({ size = 20, className = "" }: { size?: number; className?
 export default function CTASection() {
   const [email, setEmail] = useState("");
   const [isSubscribed, setIsSubscribed] = useState(false);
+  const [subscribeFeedback, setSubscribeFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
-    if (email.trim()) {
-      setIsSubscribed(true);
-      setTimeout(() => {
-        setEmail("");
-        setIsSubscribed(false);
-      }, 4000);
+    const trimmed = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setSubscribeFeedback({ type: "error", text: "Please enter a valid email address." });
+      return;
     }
+
+    const subject = encodeURIComponent("Atelier Dispatch Newsletter Subscription");
+    const body = encodeURIComponent(
+      `Hello AaaS Atelier,\n\nPlease add ${trimmed} to the Atelier Dispatch newsletter list.\n`
+    );
+    window.location.href = `mailto:${contactConfig.supportEmail}?subject=${subject}&body=${body}`;
+    setIsSubscribed(true);
+    setSubscribeFeedback({
+      type: "success",
+      text: `Your email client has been opened to confirm ${trimmed}. You can also write directly to ${contactConfig.supportEmail}.`,
+    });
   };
 
   const contactMethods = [
@@ -101,7 +111,11 @@ export default function CTASection() {
                 type="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (isSubscribed) setIsSubscribed(false);
+                  if (subscribeFeedback) setSubscribeFeedback(null);
+                }}
                 placeholder="Enter your email address"
                 className="flex-grow px-5 py-3.5 rounded-full bg-[#FFF9F2] text-sm text-[#3B241C] placeholder-[#8B454B]/70 border border-[#D9C4B0] focus:outline-none focus:border-[#541B1B] transition-colors font-sans shadow-2xs"
               />
@@ -111,13 +125,22 @@ export default function CTASection() {
               >
                 {isSubscribed ? (
                   <span className="flex items-center gap-1.5 justify-center">
-                    <Check size={14} /> Subscribed
+                    <Check size={14} /> Opened Mail
                   </span>
                 ) : (
                   <span>Subscribe</span>
                 )}
               </button>
             </form>
+            {subscribeFeedback && (
+              <p
+                className={`text-xs font-sans pt-1 ${
+                  subscribeFeedback.type === "error" ? "text-[#A83232]" : "text-[#541B1B]"
+                }`}
+              >
+                {subscribeFeedback.text}
+              </p>
+            )}
           </div>
         </motion.div>
 

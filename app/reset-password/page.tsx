@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Loader2, Lock } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
+import { getSafeRedirectPath } from "@/lib/auth/redirect";
 
 function ResetPasswordContent() {
   const router = useRouter();
@@ -16,7 +17,7 @@ function ResetPasswordContent() {
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
-  const nextPath = searchParams.get("next") || "/profile";
+  const nextPath = getSafeRedirectPath(searchParams.get("next"), "/profile");
 
   const hasSession = Boolean(session);
 

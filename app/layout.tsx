@@ -68,7 +68,7 @@ export const metadata: Metadata = {
   },
 };
 
-import { generateOrganizationSchema, generateWebsiteSchema } from "@/lib/schema";
+import { generateOrganizationSchema, generateWebsiteSchema, serializeJsonLd } from "@/lib/schema";
 
 export default function RootLayout({
   children,
@@ -83,11 +83,11 @@ export default function RootLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(orgSchema) }}
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteSchema) }}
         />
       </head>
       <body

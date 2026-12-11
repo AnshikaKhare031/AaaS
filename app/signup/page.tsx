@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Loader2, Lock, Mail, UserRound } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
+import { getSafeRedirectPath } from "@/lib/auth/redirect";
 
 function SignupContent() {
   const searchParams = useSearchParams();
@@ -17,7 +18,7 @@ function SignupContent() {
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
-  const nextPath = searchParams.get("next") || "/profile";
+  const nextPath = getSafeRedirectPath(searchParams.get("next"), "/profile");
   const errorParam = searchParams.get("error");
   const errorDescParam = searchParams.get("error_description");
 

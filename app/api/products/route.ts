@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/utils/auth";
-import { getProductsServer, createProductServer } from "@/lib/supabase/products-server";
+import { getActiveProductsServer, getProductsServer, createProductServer } from "@/lib/supabase/products-server";
 import { revalidatePath } from "next/cache";
 import { getCategoryPath, getCanonicalCategoryName } from "@/lib/constants/categories";
+import { isNonEmptyString, isSafeImageUrl, parseJsonObject } from "@/lib/utils/validation";
 
 export async function GET() {
   try {
-    const products = await getProductsServer();
+    const admin = await isAuthenticated();
+    const products = admin ? await getProductsServer() : await getActiveProductsServer();
     return NextResponse.json(products);
   } catch (err) {
     console.error("GET /api/products error:", err);
@@ -21,25 +23,30 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json();
-    const resolvedName = (body.name || body.title || "").toString().trim();
-    const description = (body.description || "").toString().trim();
+    const parsed = await parseJsonObject(request);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
+    }
+    const body = parsed.data;
+    const rawName = body.name ?? body.title;
+    const rawDescription = body.description;
     const numericPrice = Number(body.price);
-    const canonicalCategory = getCanonicalCategoryName(body.category || "");
-    const imageUrl = (body.image_url || (Array.isArray(body.images) ? body.images[0] : "") || "").toString().trim();
+    const rawCategory = body.category;
+    const rawImageUrl = body.image_url ?? (Array.isArray(body.images) ? body.images[0] : "");
 
-    if (!resolvedName) {
+    if (!isNonEmptyString(rawName, 200)) {
       return NextResponse.json({ error: "Product name is required" }, { status: 400 });
     }
 
-    if (!description) {
+    if (!isNonEmptyString(rawDescription, 5000)) {
       return NextResponse.json({ error: "Product description is required" }, { status: 400 });
     }
 
-    if (isNaN(numericPrice) || numericPrice <= 0) {
+    if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
       return NextResponse.json({ error: "Price must be a positive number" }, { status: 400 });
     }
 
+    const canonicalCategory = typeof rawCategory === "string" ? getCanonicalCategoryName(rawCategory) : null;
     if (!canonicalCategory) {
       return NextResponse.json(
         { error: "Category must be one of: Handbags, Keychains, Accessories" },
@@ -47,16 +54,16 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!imageUrl) {
-      return NextResponse.json({ error: "Product image is required" }, { status: 400 });
+    if (!isSafeImageUrl(rawImageUrl)) {
+      return NextResponse.json({ error: "Product image URL must be valid" }, { status: 400 });
     }
 
     const newProduct = await createProductServer({
-      name: resolvedName,
-      description,
+      name: rawName.trim(),
+      description: rawDescription.trim(),
       price: numericPrice,
       category: canonicalCategory,
-      image_url: imageUrl,
+      image_url: rawImageUrl.trim(),
     });
 
     // Invalidate caches to ensure storefront is immediately updated

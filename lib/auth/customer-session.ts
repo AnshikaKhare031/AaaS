@@ -24,13 +24,9 @@ export interface CustomerSessionPayload {
   };
 }
 
-function getSecret(): string {
-  const secret = process.env.CUSTOMER_SESSION_SECRET;
-  if (!secret) {
-    return "aaas-customer-session-fallback-secret-key-32chars";
-  }
-
-  return secret;
+function getSecret(): string | null {
+  const secret = process.env.CUSTOMER_SESSION_SECRET?.trim();
+  return secret || null;
 }
 
 async function getCryptoKey(secret: string): Promise<CryptoKey> {
@@ -53,11 +49,19 @@ function decodeBase64(value: string): string {
 }
 
 export function isCustomerSessionExpired(payload: CustomerSessionPayload): boolean {
-  return Date.now() >= payload.expiresAt;
+  return (
+    typeof payload.expiresAt !== "number" ||
+    !Number.isFinite(payload.expiresAt) ||
+    Date.now() >= payload.expiresAt
+  );
 }
 
 export async function encryptCustomerSession(payload: CustomerSessionPayload): Promise<string> {
   const secret = getSecret();
+  if (!secret) {
+    throw new Error("CUSTOMER_SESSION_SECRET environment variable is not set.");
+  }
+
   const payloadStr = JSON.stringify(payload);
   const data = encoder.encode(payloadStr);
   const key = await getCryptoKey(secret);
@@ -72,15 +76,20 @@ export async function encryptCustomerSession(payload: CustomerSessionPayload): P
 
 export async function decryptCustomerSession(token: string): Promise<CustomerSessionPayload | null> {
   const secret = getSecret();
+  if (!secret) {
+    return null;
+  }
 
   try {
     const parts = token.split(".");
     if (parts.length !== 2) return null;
 
     const [payloadBase64, signatureHex] = parts;
-    const payloadStr = decodeBase64(payloadBase64);
-    const payload = JSON.parse(payloadStr) as CustomerSessionPayload;
+    if (!payloadBase64 || !/^[0-9a-f]{64}$/i.test(signatureHex)) {
+      return null;
+    }
 
+    const payloadStr = decodeBase64(payloadBase64);
     const signatureBytes = signatureHex.match(/.{1,2}/g);
     if (!signatureBytes) return null;
 
@@ -90,7 +99,13 @@ export async function decryptCustomerSession(token: string): Promise<CustomerSes
     const isValid = await crypto.subtle.verify("HMAC", key, sigArray, data);
 
     if (!isValid) return null;
-    if (!payload?.accessToken || !payload?.refreshToken || !payload?.user?.id || !payload?.expiresAt) {
+
+    const payload = JSON.parse(payloadStr) as CustomerSessionPayload;
+    if (!payload?.accessToken || !payload?.refreshToken || !payload?.user?.id) {
+      return null;
+    }
+
+    if (isCustomerSessionExpired(payload)) {
       return null;
     }
 

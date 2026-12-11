@@ -3,7 +3,7 @@ import { getActiveProductsServer } from "@/lib/supabase/products-server";
 import ProductGrid from "@/components/ProductGrid";
 import { ProductCardSkeleton } from "@/components/Skeletons";
 import { getCanonicalUrl, siteConfig } from "@/lib/seo";
-import { generateBreadcrumbSchema } from "@/lib/schema";
+import { generateBreadcrumbSchema, serializeJsonLd } from "@/lib/schema";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +33,7 @@ export default function ProductsPage() {
       {/* Breadcrumb JSON-LD Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbsSchema) }}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
         {/* Header */}

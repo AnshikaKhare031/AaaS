@@ -3,6 +3,7 @@ import { isAuthenticated } from "@/lib/utils/auth";
 import { updateProductServer, deleteProductServer, getProductServer, deleteImageServer } from "@/lib/supabase/products-server";
 import { revalidatePath } from "next/cache";
 import { getCategoryPath, getCanonicalCategoryName } from "@/lib/constants/categories";
+import { isNonEmptyString, isSafeImageUrl, isValidUuid, parseJsonObject } from "@/lib/utils/validation";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -16,7 +17,15 @@ export async function PUT(request: Request, { params }: RouteParams) {
     }
 
     id = (await params).id;
-    const body = await request.json();
+    if (!isValidUuid(id)) {
+      return NextResponse.json({ error: "Invalid product ID format" }, { status: 400 });
+    }
+
+    const parsed = await parseJsonObject(request);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
+    }
+    const body = parsed.data;
 
     const sanitizedUpdate: {
       name?: string;
@@ -27,30 +36,32 @@ export async function PUT(request: Request, { params }: RouteParams) {
     } = {};
 
     if (body.name !== undefined || body.title !== undefined) {
-      const name = (body.name || body.title || "").toString().trim();
-      if (!name) {
-        return NextResponse.json({ error: "Product name cannot be empty" }, { status: 400 });
+      const rawName = body.name ?? body.title;
+      if (!isNonEmptyString(rawName, 200)) {
+        return NextResponse.json({ error: "Product name must be a valid non-empty string" }, { status: 400 });
       }
-      sanitizedUpdate.name = name;
+      sanitizedUpdate.name = rawName.trim();
     }
 
     if (body.description !== undefined) {
-      const description = body.description.toString().trim();
-      if (!description) {
-        return NextResponse.json({ error: "Product description cannot be empty" }, { status: 400 });
+      if (!isNonEmptyString(body.description, 5000)) {
+        return NextResponse.json({ error: "Product description must be a valid non-empty string" }, { status: 400 });
       }
-      sanitizedUpdate.description = description;
+      sanitizedUpdate.description = body.description.trim();
     }
 
     if (body.price !== undefined) {
       const priceNum = Number(body.price);
-      if (isNaN(priceNum) || priceNum <= 0) {
+      if (!Number.isFinite(priceNum) || priceNum <= 0) {
         return NextResponse.json({ error: "Price must be a positive number" }, { status: 400 });
       }
       sanitizedUpdate.price = priceNum;
     }
 
     if (body.category !== undefined) {
+      if (typeof body.category !== "string") {
+        return NextResponse.json({ error: "Category must be a string" }, { status: 400 });
+      }
       const canonical = getCanonicalCategoryName(body.category);
       if (!canonical) {
         return NextResponse.json(
@@ -62,15 +73,17 @@ export async function PUT(request: Request, { params }: RouteParams) {
     }
 
     if (body.image_url !== undefined) {
-      const img = body.image_url.toString().trim();
-      if (!img) {
-        return NextResponse.json({ error: "Image URL cannot be empty" }, { status: 400 });
+      if (!isSafeImageUrl(body.image_url)) {
+        return NextResponse.json({ error: "Image URL must be a valid URL" }, { status: 400 });
       }
-      sanitizedUpdate.image_url = img;
+      sanitizedUpdate.image_url = body.image_url.trim();
     }
 
-    // Fetch existing product to get old image url
+    // Fetch existing product to verify existence and get old image url
     const oldProduct = await getProductServer(id);
+    if (!oldProduct) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
 
     // Update product
     const updatedProduct = await updateProductServer(id, sanitizedUpdate);
@@ -110,9 +123,15 @@ export async function DELETE(request: Request, { params }: RouteParams) {
     }
 
     id = (await params).id;
+    if (!isValidUuid(id)) {
+      return NextResponse.json({ error: "Invalid product ID format" }, { status: 400 });
+    }
 
-    // Fetch product to find its image_url before deleting
+    // Fetch product to verify existence and find its image_url before deleting
     const product = await getProductServer(id);
+    if (!product) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
 
     // Delete from database
     await deleteProductServer(id);

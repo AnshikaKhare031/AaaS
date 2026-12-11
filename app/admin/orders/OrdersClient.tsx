@@ -213,6 +213,7 @@ export default function OrdersClient({ initialOrders, errorMsg }: OrdersClientPr
                 <option value="pending">Pending</option>
                 <option value="paid">Paid</option>
                 <option value="failed">Failed</option>
+                <option value="expired">Expired</option>
               </select>
             </div>
 

@@ -1,5 +1,12 @@
 import { NextResponse } from "next/server";
 import { createServerUserClient, ensureCustomerProfile } from "@/lib/supabase/server";
+import {
+  isNonEmptyString,
+  isValidIndianPhone,
+  isValidPinCode,
+  isValidUuid,
+  parseJsonObject,
+} from "@/lib/utils/validation";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function formatAddressRow(row: any) {
@@ -23,7 +30,7 @@ function formatAddressRow(row: any) {
     // Frontend compatibility aliases:
     house_flat: row.address_line1,
     street: row.address_line2 || "",
-    landmark: row.address_line2 || null,
+    landmark: row.landmark ?? null,
     pin_code: row.pincode,
   };
 }
@@ -67,40 +74,61 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
     }
 
-    const body = await request.json();
-    const fullName = (body.fullName || body.full_name || "").toString().trim();
-    const phone = (body.phone || "").toString().trim();
-    const houseFlat = (body.houseFlat || body.house_flat || "").toString().trim();
-    const street = (body.street || "").toString().trim();
-    const landmark = (body.landmark || "").toString().trim();
-    const city = (body.city || "").toString().trim();
-    const state = (body.state || "").toString().trim();
-    const pinCode = (body.pinCode || body.pin_code || body.pincode || "").toString().trim();
-    const country = (body.country || "India").toString().trim();
+    const parsed = await parseJsonObject(request);
+    if (!parsed.ok) {
+      return NextResponse.json({ success: false, error: "Invalid request payload." }, { status: 400 });
+    }
+    const body = parsed.data;
+
+    const rawFullName = body.fullName ?? body.full_name;
+    const rawPhone = body.phone;
+    const rawHouseFlat = body.houseFlat ?? body.house_flat;
+    const rawStreet = body.street;
+    const rawLandmark = body.landmark;
+    const rawCity = body.city;
+    const rawState = body.state;
+    const rawPinCode = body.pinCode ?? body.pin_code ?? body.pincode;
+    const rawCountry = body.country ?? "India";
+
+    const fullName = typeof rawFullName === "string" ? rawFullName.trim() : "";
+    const phone = typeof rawPhone === "string" ? rawPhone.trim() : "";
+    const houseFlat = typeof rawHouseFlat === "string" ? rawHouseFlat.trim() : "";
+    const street = typeof rawStreet === "string" ? rawStreet.trim() : "";
+    const landmark = typeof rawLandmark === "string" ? rawLandmark.trim() : "";
+    const city = typeof rawCity === "string" ? rawCity.trim() : "";
+    const state = typeof rawState === "string" ? rawState.trim() : "";
+    const pinCode = typeof rawPinCode === "string" ? rawPinCode.trim() : "";
+    const country = typeof rawCountry === "string" && rawCountry.trim() ? rawCountry.trim() : "India";
     const isDefault = Boolean(body.isDefault ?? body.is_default ?? false);
 
-    const addressLine1 = (
-      body.address_line1 ||
-      (houseFlat && street ? houseFlat : (houseFlat || street))
-    ).toString().trim();
+    const rawAddressLine1 = body.address_line1;
+    const addressLine1 =
+      typeof rawAddressLine1 === "string" && rawAddressLine1.trim()
+        ? rawAddressLine1.trim()
+        : houseFlat && street
+        ? houseFlat
+        : houseFlat || street;
 
-    const addressLine2 = body.address_line2 !== undefined
-      ? (body.address_line2 ? body.address_line2.toString().trim() : null)
-      : (houseFlat && street ? (landmark ? `${street}, ${landmark}` : street) : (landmark || null));
+    const addressLine2 =
+      body.address_line2 !== undefined
+        ? typeof body.address_line2 === "string" && body.address_line2.trim()
+          ? body.address_line2.trim()
+          : null
+        : houseFlat && street
+        ? landmark
+          ? `${street}, ${landmark}`
+          : street
+        : landmark || null;
 
-    if (!fullName || !phone || !addressLine1 || !city || !state || !pinCode) {
-      return NextResponse.json({ success: false, error: "Missing required address fields." }, { status: 400 });
-    }
-
-    // If isDefault is true, set all other addresses for this user to is_default = false
-    if (isDefault) {
-      const { error: resetError } = await supabase
-        .from("addresses")
-        .update({ is_default: false })
-        .eq("user_id", user.id);
-      if (resetError) {
-        console.error("Reset default addresses error:", resetError);
-      }
+    if (
+      !isNonEmptyString(fullName, 120) ||
+      !isValidIndianPhone(phone) ||
+      !isNonEmptyString(addressLine1, 300) ||
+      !isNonEmptyString(city, 100) ||
+      !isNonEmptyString(state, 100) ||
+      !isValidPinCode(pinCode)
+    ) {
+      return NextResponse.json({ success: false, error: "Invalid or missing required address fields." }, { status: 400 });
     }
 
     // Ensure profile row exists for verified session before insert to satisfy addresses_user_id_fkey
@@ -110,6 +138,7 @@ export async function POST(request: Request) {
       fullName || (user.user_metadata?.full_name as string) || (user.user_metadata?.name as string)
     );
 
+    // Insert new address first before modifying other addresses' is_default flag
     const { data, error } = await supabase
       .from("addresses")
       .insert({
@@ -131,6 +160,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: error.message }, { status: 500 });
     }
 
+    // Only clear previous default addresses after the replacement insert has succeeded
+    if (isDefault && data?.id) {
+      const { error: resetError } = await supabase
+        .from("addresses")
+        .update({ is_default: false })
+        .eq("user_id", user.id)
+        .neq("id", data.id);
+      if (resetError) {
+        console.error("Reset default addresses error:", resetError);
+      }
+    }
+
     return NextResponse.json({ success: true, address: formatAddressRow(data) });
   } catch (error) {
     console.error("Create address error:", error);
@@ -148,18 +189,23 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
     }
 
-    const body = await request.json();
+    const parsed = await parseJsonObject(request);
+    if (!parsed.ok) {
+      return NextResponse.json({ success: false, error: "Invalid request payload." }, { status: 400 });
+    }
+    const body = parsed.data;
     const id = body.id;
 
-    if (!id) {
-      return NextResponse.json({ success: false, error: "Address ID is required." }, { status: 400 });
+    if (!isValidUuid(id)) {
+      return NextResponse.json({ success: false, error: "A valid address ID is required." }, { status: 400 });
     }
+    const addressId = id.trim();
 
     // Verify address ownership first
     const { data: existingAddress, error: checkError } = await supabase
       .from("addresses")
       .select("id")
-      .eq("id", id)
+      .eq("id", addressId)
       .eq("user_id", user.id)
       .maybeSingle();
 
@@ -167,62 +213,103 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ success: false, error: "Address not found or unauthorized." }, { status: 404 });
     }
 
-    const isDefault = body.isDefault !== undefined ? Boolean(body.isDefault) : (body.is_default !== undefined ? Boolean(body.is_default) : undefined);
-
-    // If isDefault is true, set all other addresses for this user to is_default = false
-    if (isDefault) {
-      const { error: resetError } = await supabase
-        .from("addresses")
-        .update({ is_default: false })
-        .eq("user_id", user.id);
-      if (resetError) {
-        console.error("Reset default addresses error:", resetError);
-      }
-    }
+    const isDefault =
+      body.isDefault !== undefined
+        ? Boolean(body.isDefault)
+        : body.is_default !== undefined
+        ? Boolean(body.is_default)
+        : undefined;
 
     const updatePayload: Record<string, unknown> = {
       updated_at: new Date().toISOString(),
     };
 
     if (body.fullName !== undefined || body.full_name !== undefined) {
-      updatePayload.full_name = (body.fullName || body.full_name || "").toString().trim();
+      const val = body.fullName ?? body.full_name;
+      if (!isNonEmptyString(val, 120)) {
+        return NextResponse.json({ success: false, error: "Invalid full name." }, { status: 400 });
+      }
+      updatePayload.full_name = val.trim();
     }
     if (body.phone !== undefined) {
-      updatePayload.phone = body.phone.toString().trim();
+      if (!isValidIndianPhone(body.phone)) {
+        return NextResponse.json({ success: false, error: "Invalid phone number." }, { status: 400 });
+      }
+      updatePayload.phone = body.phone.trim();
     }
     if (body.address_line1 !== undefined) {
-      updatePayload.address_line1 = body.address_line1.toString().trim();
+      if (!isNonEmptyString(body.address_line1, 300)) {
+        return NextResponse.json({ success: false, error: "Invalid address line 1." }, { status: 400 });
+      }
+      updatePayload.address_line1 = body.address_line1.trim();
     } else if (body.houseFlat !== undefined || body.house_flat !== undefined) {
-      const hf = (body.houseFlat || body.house_flat || "").toString().trim();
-      updatePayload.address_line1 = hf;
+      const hf = body.houseFlat ?? body.house_flat;
+      if (!isNonEmptyString(hf, 300)) {
+        return NextResponse.json({ success: false, error: "Invalid house/flat detail." }, { status: 400 });
+      }
+      updatePayload.address_line1 = hf.trim();
     }
 
     if (body.address_line2 !== undefined) {
-      updatePayload.address_line2 = body.address_line2 ? body.address_line2.toString().trim() : null;
+      if (body.address_line2 !== null && typeof body.address_line2 !== "string") {
+        return NextResponse.json({ success: false, error: "Invalid address line 2." }, { status: 400 });
+      }
+      updatePayload.address_line2 = body.address_line2 ? body.address_line2.trim() : null;
     } else if (body.street !== undefined || body.landmark !== undefined) {
-      const street = (body.street || "").toString().trim();
-      const landmark = (body.landmark || "").toString().trim();
+      const street = typeof body.street === "string" ? body.street.trim() : "";
+      const landmark = typeof body.landmark === "string" ? body.landmark.trim() : "";
       updatePayload.address_line2 = street ? (landmark ? `${street}, ${landmark}` : street) : (landmark || null);
     }
 
-    if (body.city !== undefined) updatePayload.city = body.city.toString().trim();
-    if (body.state !== undefined) updatePayload.state = body.state.toString().trim();
-    if (body.pinCode !== undefined || body.pin_code !== undefined || body.pincode !== undefined) {
-      updatePayload.pincode = (body.pinCode || body.pin_code || body.pincode || "").toString().trim();
+    if (body.city !== undefined) {
+      if (!isNonEmptyString(body.city, 100)) {
+        return NextResponse.json({ success: false, error: "Invalid city." }, { status: 400 });
+      }
+      updatePayload.city = body.city.trim();
     }
-    if (body.country !== undefined) updatePayload.country = body.country.toString().trim();
+    if (body.state !== undefined) {
+      if (!isNonEmptyString(body.state, 100)) {
+        return NextResponse.json({ success: false, error: "Invalid state." }, { status: 400 });
+      }
+      updatePayload.state = body.state.trim();
+    }
+    if (body.pinCode !== undefined || body.pin_code !== undefined || body.pincode !== undefined) {
+      const pin = body.pinCode ?? body.pin_code ?? body.pincode;
+      if (!isValidPinCode(pin)) {
+        return NextResponse.json({ success: false, error: "Invalid PIN code." }, { status: 400 });
+      }
+      updatePayload.pincode = pin.trim();
+    }
+    if (body.country !== undefined) {
+      if (!isNonEmptyString(body.country, 100)) {
+        return NextResponse.json({ success: false, error: "Invalid country." }, { status: 400 });
+      }
+      updatePayload.country = body.country.trim();
+    }
     if (isDefault !== undefined) updatePayload.is_default = isDefault;
 
     const { data, error } = await supabase
       .from("addresses")
       .update(updatePayload)
-      .eq("id", id)
+      .eq("id", addressId)
       .eq("user_id", user.id)
       .select("*")
       .single();
 
     if (error) {
       return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    }
+
+    // Only clear previous default addresses after the replacement update has succeeded
+    if (isDefault) {
+      const { error: resetError } = await supabase
+        .from("addresses")
+        .update({ is_default: false })
+        .eq("user_id", user.id)
+        .neq("id", addressId);
+      if (resetError) {
+        console.error("Reset default addresses error:", resetError);
+      }
     }
 
     return NextResponse.json({ success: true, address: formatAddressRow(data) });
@@ -245,14 +332,14 @@ export async function DELETE(request: Request) {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
 
-    if (!id) {
-      return NextResponse.json({ success: false, error: "Address ID is required." }, { status: 400 });
+    if (!isValidUuid(id)) {
+      return NextResponse.json({ success: false, error: "A valid address ID is required." }, { status: 400 });
     }
 
     const { error } = await supabase
       .from("addresses")
       .delete()
-      .eq("id", id)
+      .eq("id", id.trim())
       .eq("user_id", user.id);
 
     if (error) {

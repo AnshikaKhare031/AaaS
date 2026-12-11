@@ -41,7 +41,10 @@ function ProfileContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const activeTab = searchParams.get("saved") === "addresses" ? "addresses" : "profile";
+  const savedParam = searchParams.get("saved");
+  const sectionParam = searchParams.get("section");
+  const activeTab =
+    savedParam === "addresses" || sectionParam === "addresses" ? "addresses" : "profile";
 
   // Profile fields state
   const [fullName, setFullName] = useState("");
@@ -785,7 +788,9 @@ function ProfileContent() {
                               </div>
 
                               <div className="text-xs text-[#3B241C] space-y-1 font-light leading-relaxed">
-                                <p className="font-medium text-[#541B1B]">{addr.house_flat}, {addr.street}</p>
+                                <p className="font-medium text-[#541B1B]">
+                                  {[addr.house_flat, addr.street].filter(Boolean).join(", ")}
+                                </p>
                                 {addr.landmark && <p className="italic text-[#3B241C]/60">Landmark: {addr.landmark}</p>}
                                 <p>{addr.city}, {addr.state} - {addr.pin_code}</p>
                                 <p className="pt-1.5 flex items-center gap-1 font-normal text-[#3B241C]">

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/utils/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { isValidUuid, parseJsonObject } from "@/lib/utils/validation";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -15,12 +16,19 @@ export async function PUT(request: Request, { params }: RouteParams) {
     }
 
     id = (await params).id;
-    const body = await request.json();
-    const { order_status } = body;
+    if (!isValidUuid(id)) {
+      return NextResponse.json({ error: "Invalid order ID format." }, { status: 400 });
+    }
+
+    const parsed = await parseJsonObject(request);
+    if (!parsed.ok) {
+      return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
+    }
+    const { order_status } = parsed.data;
 
     // 2. Validate order status parameter
     const allowedStatuses = ["pending", "processing", "shipped", "delivered"];
-    if (!order_status || !allowedStatuses.includes(order_status)) {
+    if (typeof order_status !== "string" || !allowedStatuses.includes(order_status)) {
       return NextResponse.json(
         { error: "Invalid status. Must be pending, processing, shipped, or delivered." },
         { status: 400 }

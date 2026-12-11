@@ -18,7 +18,7 @@ export async function expirePendingOrders(supabase: SupabaseClient): Promise<voi
     const thirtyMinutesAgo = new Date(now.getTime() - 30 * 60 * 1000).toISOString();
 
     // 1. Fetch pending orders older than 30 minutes
-    // Uses provider_order_id from existing schema with fallback to base columns
+    // Select razorpay_order_id alongside provider_order_id with schema fallbacks
     let pendingOrders: Array<{
       id: string;
       order_number: string;
@@ -31,22 +31,33 @@ export async function expirePendingOrders(supabase: SupabaseClient): Promise<voi
 
     const res = await supabase
       .from("orders")
-      .select("id, order_number, provider_order_id, payment_status")
+      .select("id, order_number, razorpay_order_id, provider_order_id, payment_status")
       .eq("payment_status", "pending")
       .lt("created_at", thirtyMinutesAgo);
 
     if (res.error) {
-      // Schema fallback: if provider_order_id is not present, query base columns
-      const fallbackRes = await supabase
+      // Schema fallback 1: if provider_order_id is not present, select razorpay_order_id
+      const rzpOnlyRes = await supabase
         .from("orders")
-        .select("id, order_number, payment_status")
+        .select("id, order_number, razorpay_order_id, payment_status")
         .eq("payment_status", "pending")
         .lt("created_at", thirtyMinutesAgo);
 
-      if (fallbackRes.error) {
-        fetchError = fallbackRes.error;
+      if (rzpOnlyRes.error) {
+        // Schema fallback 2: query base columns only
+        const fallbackRes = await supabase
+          .from("orders")
+          .select("id, order_number, payment_status")
+          .eq("payment_status", "pending")
+          .lt("created_at", thirtyMinutesAgo);
+
+        if (fallbackRes.error) {
+          fetchError = fallbackRes.error;
+        } else {
+          pendingOrders = fallbackRes.data;
+        }
       } else {
-        pendingOrders = fallbackRes.data;
+        pendingOrders = rzpOnlyRes.data;
       }
     } else {
       pendingOrders = res.data;
@@ -70,7 +81,7 @@ export async function expirePendingOrders(supabase: SupabaseClient): Promise<voi
 
     // 2. Process each pending order safely
     for (const order of pendingOrders) {
-      const gatewayOrderId = order.provider_order_id || order.razorpay_order_id || null;
+      const gatewayOrderId = order.razorpay_order_id || order.provider_order_id || null;
 
       // Case A: Missing Razorpay order ID (never initiated payment gateway order)
       if (!gatewayOrderId) {

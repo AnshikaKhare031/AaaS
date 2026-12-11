@@ -12,7 +12,7 @@ import { ProductDetailsSkeleton } from "@/components/Skeletons";
 
 import type { Metadata } from "next";
 import { siteConfig, getCanonicalUrl } from "@/lib/seo";
-import { generateProductSchema, generateBreadcrumbSchema } from "@/lib/schema";
+import { generateProductSchema, generateBreadcrumbSchema, serializeJsonLd } from "@/lib/schema";
 
 interface ProductPageProps {
   params: Promise<{
@@ -111,12 +111,12 @@ async function ProductDetailsContent({ params }: ProductPageProps) {
       {/* Product JSON-LD Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(productSchema) }}
       />
       {/* Breadcrumb JSON-LD Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbsSchema) }}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
         {/* Back Link */}

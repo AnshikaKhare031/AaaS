@@ -40,7 +40,10 @@ export async function GET() {
       .reduce((sum, o) => sum + o.total, 0);
 
     const pendingOrdersCount = orders.filter(
-      (o) => o.order_status === "pending" || o.order_status === "processing"
+      (o) =>
+        (o.order_status === "pending" || o.order_status === "processing") &&
+        o.payment_status !== "failed" &&
+        o.payment_status !== "expired"
     ).length;
 
     // Last 30 days of revenue

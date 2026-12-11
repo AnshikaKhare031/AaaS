@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getCustomerSession } from "@/lib/auth/customer-session-server";
+import { normalizeOrder } from "@/lib/orders/normalize";
 
 export async function GET(req: NextRequest) {
   try {
@@ -56,7 +57,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      order,
+      order: normalizeOrder(order),
     });
   } catch (error) {
     console.error("Get order details error:", error);

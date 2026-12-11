@@ -1,7 +1,7 @@
 import React from "react";
 import PolicyLayout from "@/components/Policy/PolicyLayout";
 import { getCanonicalUrl, siteConfig } from "@/lib/seo";
-import { generateBreadcrumbSchema } from "@/lib/schema";
+import { generateBreadcrumbSchema, serializeJsonLd } from "@/lib/schema";
 import { contactConfig } from "@/lib/contact";
 import type { Metadata } from "next";
 
@@ -28,7 +28,7 @@ export default function TermsAndConditionsPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbsSchema) }}
       />
       <PolicyLayout title="Terms & Conditions" lastUpdated={lastUpdatedDate}>
       <div className="space-y-6 font-sans text-sm md:text-base leading-relaxed text-[#3B241C]/85">

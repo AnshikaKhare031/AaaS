@@ -68,6 +68,13 @@ export function generateWebsiteSchema() {
 }
 
 /**
+ * Serializes structured data JSON-LD safely for inline script tags by escaping '<'.
+ */
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+/**
  * Generates schema.org BreadcrumbList structured data markup.
  */
 export function generateBreadcrumbSchema(items: { name: string; item: string }[]) {

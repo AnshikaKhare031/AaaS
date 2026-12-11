@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ChevronDown, UserRound, LogOut, CircleUserRound, Loader2, Sparkles } from "lucide-react";
+import { Menu, X, ChevronDown, UserRound, LogOut, CircleUserRound, Loader2 } from "lucide-react";
 import CartButton from "@/components/Cart/CartButton";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
 import AaaSLogo from "@/components/AaaSLogo";
@@ -73,7 +73,6 @@ export default function Navbar() {
     { href: "/profile", label: "My Profile", icon: CircleUserRound },
     { href: "/my-orders", label: "My Orders", icon: UserRound },
     { href: "/profile?saved=addresses", label: "Saved Addresses", icon: UserRound },
-    { href: "/profile?section=wishlist", label: "Wishlist", icon: Sparkles, muted: true },
     { href: "/profile?section=settings", label: "Account Settings", icon: UserRound },
   ];
 
@@ -175,11 +174,7 @@ export default function Navbar() {
                             key={item.label}
                             href={item.href}
                             onClick={() => setProfileOpen(false)}
-                            className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs tracking-wide transition-colors ${
-                              item.muted
-                                ? "text-[#8B454B]/50 cursor-default"
-                                : "text-[#3B241C] hover:bg-[#EBCDB8]/30 hover:text-[#541B1B]"
-                            }`}
+                            className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs tracking-wide transition-colors text-[#3B241C] hover:bg-[#EBCDB8]/30 hover:text-[#541B1B]"
                           >
                             <Icon size={14} className="text-[#8B454B]" />
                             <span>{item.label}</span>

@@ -3,6 +3,39 @@ import { createServerClient } from "@supabase/ssr";
 import { ensureCustomerProfile } from "@/lib/supabase/server";
 import { getSafeRedirectPath } from "@/lib/auth/redirect";
 
+function resolveCallbackBaseUrl(request: NextRequest, origin: string): string {
+  if (process.env.NODE_ENV === "development") {
+    return origin;
+  }
+
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim().toLowerCase();
+  const siteUrlRaw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+
+  if (siteUrlRaw) {
+    try {
+      const siteUrl = new URL(siteUrlRaw);
+      const allowedHost = siteUrl.host.toLowerCase();
+      if (forwardedHost && forwardedHost === allowedHost) {
+        return `${siteUrl.protocol}//${allowedHost}`;
+      }
+      return siteUrl.origin;
+    } catch {
+      // Fall through if NEXT_PUBLIC_SITE_URL is malformed
+    }
+  }
+
+  try {
+    const originUrl = new URL(origin);
+    if (forwardedHost && forwardedHost === originUrl.host.toLowerCase()) {
+      return `https://${forwardedHost}`;
+    }
+  } catch {
+    // Fall through to origin
+  }
+
+  return origin;
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
@@ -19,13 +52,8 @@ export async function GET(request: NextRequest) {
   }
 
   if (code) {
-    const forwardedHost = request.headers.get("x-forwarded-host");
-    const isLocalEnv = process.env.NODE_ENV === "development";
-    const redirectUrl = isLocalEnv
-      ? `${origin}${next}`
-      : forwardedHost
-      ? `https://${forwardedHost}${next}`
-      : `${origin}${next}`;
+    const baseUrl = resolveCallbackBaseUrl(request, origin);
+    const redirectUrl = `${baseUrl}${next}`;
 
     const response = NextResponse.redirect(redirectUrl);
 
@@ -87,7 +115,7 @@ export async function GET(request: NextRequest) {
     <script>
       (function() {
         var hash = window.location.hash;
-        var next = ${JSON.stringify(next)};
+        var next = ${JSON.stringify(next).replace(/</g, "\\u003c")};
         if (hash && hash.indexOf("access_token") !== -1) {
           window.location.replace(next + hash);
         } else {

@@ -1,5 +1,6 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { sendOrderEmails } from "@/lib/email/resend";
+import { normalizeOrder } from "@/lib/orders/normalize";
 import { Order } from "@/types/order";
 
 export interface ReconcileResult {
@@ -74,12 +75,13 @@ export async function reconcileOrderPayment({
 
   // 2. If already paid, handle idempotency
   if (existingOrder.payment_status === "paid") {
-    await attemptEmailDispatch(existingOrder);
+    const normalizedExisting = normalizeOrder(existingOrder);
+    await attemptEmailDispatch(normalizedExisting);
     return {
       success: true,
       alreadyPaid: true,
       message: "Order already paid",
-      order: existingOrder,
+      order: normalizedExisting,
     };
   }
 
@@ -122,14 +124,16 @@ export async function reconcileOrderPayment({
     }
   }
 
+  const normalizedFinalOrder = normalizeOrder(finalOrder);
+
   // 4. Safely & idempotently dispatch emails
-  await attemptEmailDispatch(finalOrder);
+  await attemptEmailDispatch(normalizedFinalOrder);
 
   return {
     success: true,
     alreadyPaid: false,
     message: "Order payment verified and updated to paid",
-    order: finalOrder,
+    order: normalizedFinalOrder,
   };
 }
 
@@ -158,13 +162,13 @@ async function attemptEmailDispatch(order: Order): Promise<void> {
       // Column might not exist in database if migration is pending
       console.warn("[Payment Reconcile] payment_confirmation_sent_at lock update skipped:", error.message);
       // Fallback: send email safely
-      await sendOrderEmails(order);
+      await sendOrderEmails(normalizeOrder(order));
       return;
     }
 
     if (lockAcquired) {
       console.log(`[Payment Reconcile] Lock acquired for order ${order.order_number}. Dispatching emails.`);
-      await sendOrderEmails(lockAcquired as Order);
+      await sendOrderEmails(normalizeOrder(lockAcquired));
     } else {
       console.log(`[Payment Reconcile] Emails already sent for order ${order.order_number}. Skipping duplicate dispatch.`);
     }

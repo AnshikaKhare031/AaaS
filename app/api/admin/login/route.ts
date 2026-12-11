@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isIP } from "net";
 import { setSession } from "@/lib/auth/session";
 import {
   verifyPassword,
@@ -7,20 +8,41 @@ import {
   clearLoginAttempts,
 } from "@/lib/utils/auth";
 
+function normalizeValidIp(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  let candidate = raw.trim();
+  if (!candidate) return null;
+
+  // Strip IPv4-mapped IPv6 prefix
+  if (candidate.startsWith("::ffff:")) {
+    candidate = candidate.slice(7);
+  }
+
+  return isIP(candidate) !== 0 ? candidate : null;
+}
+
 function getClientIdentifier(request: Request): string {
-  // Edge proxy trusted headers: Vercel, Cloudflare, Fastly, AWS
-  const vercelIp = request.headers.get("x-vercel-ip")?.trim();
-  if (vercelIp) return vercelIp;
+  // Prefer platform-overwritten single-IP headers over client-appendable headers
+  const platformHeaders = [
+    request.headers.get("x-vercel-forwarded-for")?.split(",").pop(),
+    request.headers.get("x-real-ip"),
+    request.headers.get("cf-connecting-ip"),
+    request.headers.get("x-vercel-ip"),
+  ];
 
-  const cfIp = request.headers.get("cf-connecting-ip")?.trim();
-  if (cfIp) return cfIp;
+  for (const headerValue of platformHeaders) {
+    const ip = normalizeValidIp(headerValue);
+    if (ip) return ip;
+  }
 
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
-
+  // For x-forwarded-for, prefer the rightmost valid IP (appended by the trusted edge proxy)
   const forwardedFor = request.headers.get("x-forwarded-for");
   if (forwardedFor) {
-    return forwardedFor.split(",")[0].trim();
+    const parts = forwardedFor.split(",");
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const ip = normalizeValidIp(parts[i]);
+      if (ip) return ip;
+    }
   }
 
   return "unknown";
@@ -37,9 +59,17 @@ export async function POST(request: Request) {
       );
     }
 
-    const { password } = await request.json();
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid request payload." }, { status: 400 });
+    }
 
-    if (!password) {
+    const password =
+      body && typeof body === "object" ? (body as { password?: unknown }).password : undefined;
+
+    if (typeof password !== "string" || password.length === 0 || password.length > 512) {
       return NextResponse.json({ error: "Password is required." }, { status: 400 });
     }
 
