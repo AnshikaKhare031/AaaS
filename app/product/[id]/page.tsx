@@ -1,7 +1,7 @@
-import React, { Suspense } from "react";
+import React, { cache, Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getProductServer, getProductsServer } from "@/lib/supabase/products-server";
+import { getProductServer, getActiveProductsServer } from "@/lib/supabase/products-server";
 import { getCanonicalCategoryName, getCategorySlug, matchesCategory } from "@/lib/constants/categories";
 import ProductCard from "@/components/ProductCard";
 import CollapsibleSection from "@/components/CollapsibleSection";
@@ -22,9 +22,12 @@ interface ProductPageProps {
 
 export const dynamic = "force-dynamic";
 
+// Share one read between metadata and rendering for this request only.
+const readProduct = cache(getProductServer);
+
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { id } = await params;
-  const product = await getProductServer(id);
+  const product = await readProduct(id);
 
   if (!product || product.is_active === false) {
     return {
@@ -32,10 +35,10 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     };
   }
 
-  const productName = product.name || product.title || "Handcrafted Creation";
+  const productName = product.name || product.title || "Handmade Item";
   const cleanDescription = product.description
     ? product.description.substring(0, 160)
-    : `Buy ${productName} from ${siteConfig.brandName}. Premium handmade crochet and artisan lifestyle collection, thoughtfully crafted in India.`;
+    : `Buy ${productName} from ${siteConfig.brandName}. Handmade in India.`;
 
   const pageUrl = getCanonicalUrl(`/product/${product.id}`);
 
@@ -76,19 +79,19 @@ export default function ProductDetailsPage({ params }: ProductPageProps) {
 
 async function ProductDetailsContent({ params }: ProductPageProps) {
   const { id } = await params;
-  const product = await getProductServer(id);
+  const product = await readProduct(id);
 
   if (!product || product.is_active === false) {
     notFound();
   }
 
-  const productName = product.name || product.title || "Handcrafted Creation";
+  const productName = product.name || product.title || "Handmade Item";
   const canonicalCategory = getCanonicalCategoryName(product.category) || product.category || "Handmade";
   const categorySlug = getCategorySlug(product.category);
   const categoryPath = categorySlug === "products" ? "/products" : `/category/${categorySlug}`;
 
   // Get related products from same category, excluding current product
-  const allProducts = await getProductsServer();
+  const allProducts = await getActiveProductsServer().catch(() => []);
   const relatedProducts = allProducts
     .filter(
       (p) =>
@@ -159,13 +162,13 @@ async function ProductDetailsContent({ params }: ProductPageProps) {
               </div>
               <p className="text-xs text-[#8B454B] flex items-center gap-1.5 pt-0.5 font-light">
                 <Sparkles size={13} className="text-[#B58A58] shrink-0" />
-                <span>Handcrafted upon order • Estimated 7–10 business days artisan crafting time.</span>
+                <span>Made to order • Allow 7–10 business days for us to make it.</span>
               </p>
             </div>
 
             {/* Story & Details */}
             <div className="order-3">
-              <CollapsibleSection title="Artisan Story & Details">
+              <CollapsibleSection title="Product Details">
                 <p className="text-[#3B241C] text-sm sm:text-base font-light leading-relaxed whitespace-pre-line opacity-85">
                   {product.description}
                 </p>
@@ -184,7 +187,7 @@ async function ProductDetailsContent({ params }: ProductPageProps) {
                 </div>
                 <div className="flex flex-col items-center gap-1.5">
                   <Sparkles size={15} className="text-[#B58A58]" />
-                  <span>Artisan Craft</span>
+                  <span>Handmade</span>
                 </div>
                 <div className="flex flex-col items-center gap-1.5">
                   <RefreshCw size={15} className="text-[#8B454B]" />
@@ -202,7 +205,7 @@ async function ProductDetailsContent({ params }: ProductPageProps) {
               <div className="inline-flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#B58A58]" />
                 <span className="text-[10px] uppercase tracking-[0.24em] font-medium text-[#8B454B]">
-                  Artisan Recommendations
+                  You may also like
                 </span>
               </div>
               <h2 className="font-serif text-2xl sm:text-3xl tracking-tight text-[#541B1B] font-light">

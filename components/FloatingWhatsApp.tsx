@@ -21,21 +21,21 @@ export default function FloatingWhatsApp() {
     }
   }, [pathname]);
 
-  if (!isVisible) return null;
+  if (pathname === "/" || !isVisible) return null;
 
   return (
     <div className="fixed bottom-6 right-6 z-50 group">
       {/* Tooltip */}
       <span className="absolute right-14 top-1/2 -translate-y-1/2 bg-[#541B1B] text-[#FFF9F2] text-[10px] font-medium tracking-[0.2em] uppercase px-3.5 py-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-md font-sans border border-[#541B1B]">
-        Chat with Artisan
+        Chat with us
       </span>
 
       {/* Floating Button */}
       <a
-        href={getWhatsAppLink("Hi AaaS! I have an inquiry regarding your handmade collections.")}
+        href={getWhatsAppLink("Hi AasCreation! I have an inquiry regarding your handmade collections.")}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Chat with AaaS on WhatsApp"
+        aria-label="Chat with AasCreation on WhatsApp"
         className="flex items-center justify-center w-12 h-12 rounded-full bg-[#FFF9F2] border border-[#D9C4B0] shadow-[0_6px_20px_rgba(84,27,27,0.12)] hover:border-[#541B1B] transition-all duration-300 hover:scale-105 active:scale-95 group cursor-pointer"
       >
         <svg

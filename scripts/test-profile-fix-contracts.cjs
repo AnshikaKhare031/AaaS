@@ -74,7 +74,7 @@ async function runTestSuite() {
   assert(migrationCode.includes('ON CONFLICT (id) DO NOTHING;'), 'Migration backfill is 100% idempotent', 'STATIC');
 
   // 1.7 Verify rollback migration file
-  const rollbackPath = path.resolve('supabase/migrations/202610140002_backfill_and_sync_profiles_rollback.sql');
+  const rollbackPath = path.resolve('supabase/rollbacks/202610140002_backfill_and_sync_profiles_rollback.sql');
   assert(fs.existsSync(rollbackPath), 'Rollback migration file exists', 'STATIC');
   const rollbackCode = fs.readFileSync(rollbackPath, 'utf8').replace(/\r\n/g, '\n');
   assert(rollbackCode.includes('SET search_path = public'), 'Rollback script sets search_path = public for security', 'SECURITY');

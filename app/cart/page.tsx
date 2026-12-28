@@ -33,7 +33,7 @@ export default function CartPage() {
               Your cart is waiting for something handmade.
             </h1>
             <p className="text-[#3B241C] text-xs sm:text-sm font-light leading-relaxed opacity-80">
-              Explore our boutique collections of handcrafted crochet handbags, delicate charm keychains, and artisan lifestyle accessories.
+              Explore our handmade crochet bags, keychains and accessories.
             </p>
           </div>
           <div className="pt-2 space-y-4">
@@ -93,7 +93,7 @@ export default function CartPage() {
             </h1>
           </div>
           <p className="text-xs uppercase tracking-wider text-[#8B454B] font-sans mt-2 md:mt-0">
-            {cartCount} {cartCount === 1 ? "artisan piece" : "artisan pieces"}
+            {cartCount} {cartCount === 1 ? "item" : "items"}
           </p>
         </div>
 

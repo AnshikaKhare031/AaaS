@@ -132,7 +132,7 @@ export default function AdminOrderEmail({ order }: AdminOrderEmailProps) {
       <div style={styles.container}>
         {/* Header */}
         <div style={styles.header}>
-          <h1 style={styles.logo}>AaaS Atelier</h1>
+          <h1 style={styles.logo}>AasCreation</h1>
           <div style={styles.logoSub}>Admin Notification</div>
         </div>
 

@@ -70,11 +70,11 @@ export default function MyOrdersPage() {
             Back to Profile
           </Link>
           <div className="space-y-1">
-            <span className="text-[10px] uppercase tracking-[0.25em] font-medium text-[#B58A58] font-sans">Artisan Archive</span>
+            <span className="text-[10px] uppercase tracking-[0.25em] font-medium text-[#B58A58] font-sans">Order History</span>
             <h1 className="font-serif text-4xl sm:text-5xl tracking-tight text-[#541B1B] font-light">My Orders</h1>
           </div>
           <p className="text-sm sm:text-base text-[#3B241C]/80 max-w-2xl font-sans font-light leading-relaxed">
-            Every order tied to your patron account.
+            View your past orders and track current ones.
           </p>
         </div>
 

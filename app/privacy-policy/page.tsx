@@ -6,13 +6,13 @@ import { contactConfig } from "@/lib/contact";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | AaaS Atelier",
-  description: "Learn how we handle, process, and protect your order details and shipping information at AaaS Atelier.",
+  title: "Privacy Policy",
+  description: "Learn how we handle, process, and protect your order details and shipping information at AasCreation.",
   alternates: {
     canonical: getCanonicalUrl("/privacy-policy"),
   },
   openGraph: {
-    title: "Privacy Policy | AaaS Atelier",
+    title: "Privacy Policy | AasCreation",
     description: "Read our privacy guidelines regarding order tracking, secure Razorpay checkout, and personal data protection.",
   },
 };
@@ -34,7 +34,7 @@ export default function PrivacyPolicyPage() {
       <div className="space-y-6 font-sans text-sm md:text-base leading-relaxed text-[#3B241C]/85">
         
         <p>
-          At AaaS, we respect your privacy and are committed to protecting the personal data you share with us. This policy describes how we collect, use, and safeguard your information when you browse our catalog, use the shopping cart, and place orders.
+          At AasCreation, we respect your privacy and are committed to protecting the personal data you share with us. This policy describes how we collect, use, and safeguard your information when you browse our catalog, use the shopping cart, and place orders.
         </p>
 
         {/* Section 1 */}
@@ -48,7 +48,7 @@ export default function PrivacyPolicyPage() {
           <ul className="list-disc pl-5 space-y-1 mt-2">
             <li><strong>Customer Contact Details:</strong> Full Name, Email Address, and Phone Number.</li>
             <li><strong>Shipping Destination:</strong> House/Flat details, Street, Landmark (optional), City, State, and PIN Code.</li>
-            <li><strong>Cart Metadata:</strong> The selected handcrafted crochet pieces or boutique accessories you intend to acquire.</li>
+            <li><strong>Shopping bag:</strong> The products you add to your bag.</li>
           </ul>
         </div>
 
@@ -76,7 +76,7 @@ export default function PrivacyPolicyPage() {
             We process customer checkouts securely using <strong>Razorpay</strong>.
           </p>
           <p className="mt-2">
-            All credit card, debit card, UPI, and banking details are captured directly by Razorpay&apos;s secure payment gateway interface. <strong>AaaS does not collect, access, or store any card numbers, account passwords, or transaction pins on our servers.</strong>
+            All credit card, debit card, UPI, and banking details are captured directly by Razorpay&apos;s secure payment gateway interface. <strong>AasCreation does not collect, access, or store any card numbers, account passwords, or transaction pins on our servers.</strong>
           </p>
         </div>
 
@@ -109,7 +109,7 @@ export default function PrivacyPolicyPage() {
             For any queries or concerns regarding this Privacy Policy, please reach out to us at:
           </p>
           <div className="bg-[#F8EEE2] p-4 rounded-xl border border-[#D9C4B0] mt-2 space-y-1 font-sans text-sm">
-            <p><strong>Email:</strong> <a href={`mailto:${contactConfig.supportEmail}`} className="underline text-[#541B1B] hover:text-[#722F37]">{contactConfig.supportEmail}</a></p>
+            <p><strong>Contact:</strong> <a href={contactConfig.isEmailConfigured ? `mailto:${contactConfig.supportEmail}` : "/contact"} className="underline text-[#541B1B] hover:text-[#722F37]">{contactConfig.supportEmail || "Get in touch"}</a></p>
             <p><strong>Instagram:</strong> <a href={contactConfig.instagramUrl} target="_blank" rel="noopener noreferrer" className="underline text-[#541B1B] hover:text-[#722F37]">{contactConfig.instagramHandle}</a></p>
           </div>
         </div>

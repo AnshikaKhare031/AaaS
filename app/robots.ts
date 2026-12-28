@@ -2,6 +2,7 @@ import { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
+  if (!siteConfig.indexable) return { rules: { userAgent: "*", disallow: "/" } };
   return {
     rules: {
       userAgent: "*",
@@ -13,6 +14,8 @@ export default function robots(): MetadataRoute.Robots {
         "/signup",
         "/forgot-password",
         "/reset-password",
+        "/my-orders",
+        "/auth/",
         "/profile",
         "/cart",
         "/checkout",

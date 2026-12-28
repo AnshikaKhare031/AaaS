@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Manrope, Cormorant_Garamond } from "next/font/google";
+import { DM_Sans, Fraunces } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -9,18 +9,19 @@ import { CustomerAuthProvider } from "@/context/CustomerAuthContext";
 import { siteConfig } from "@/lib/seo";
 import { Analytics } from "@vercel/analytics/react";
 
-const manrope = Manrope({
+const bodyFont = DM_Sans({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-manrope",
-  weight: ["300", "400", "500", "600", "700", "800"],
+  variable: "--font-body",
+  weight: "variable",
 });
 
-const cormorant = Cormorant_Garamond({
+const displayFont = Fraunces({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-cormorant",
-  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-display",
+  weight: "variable",
+  axes: ["opsz"],
   style: ["normal", "italic"],
 });
 
@@ -38,11 +39,8 @@ export const metadata: Metadata = {
   category: "Shopping",
   keywords: siteConfig.keywords,
   robots: {
-    index: true,
+    index: siteConfig.indexable,
     follow: true,
-  },
-  alternates: {
-    canonical: "/",
   },
   openGraph: {
     type: "website",
@@ -54,9 +52,7 @@ export const metadata: Metadata = {
     images: [
       {
         url: siteConfig.defaultOgImage,
-        width: 1200,
-        height: 630,
-        alt: `${siteConfig.name} - Luxury Handcrafted Crochet & Artisan Creations`,
+        alt: `${siteConfig.name} - Handmade Crochet Bags, Keychains & Accessories`,
       },
     ],
   },
@@ -79,7 +75,7 @@ export default function RootLayout({
   const websiteSchema = generateWebsiteSchema();
 
   return (
-    <html lang="en" className={`scroll-smooth ${manrope.variable} ${cormorant.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`scroll-smooth ${bodyFont.variable} ${displayFont.variable}`} suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
@@ -96,8 +92,9 @@ export default function RootLayout({
       >
         <CustomerAuthProvider>
           <CartProvider>
+            <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-[60] focus:bg-cream focus:p-4">Skip to content</a>
             <Navbar />
-            <main className="flex-grow">{children}</main>
+            <main id="main" className="flex-grow">{children}</main>
             <Footer />
             <FloatingWhatsApp />
           </CartProvider>

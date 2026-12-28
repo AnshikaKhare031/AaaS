@@ -11,20 +11,20 @@ export default function NotFound() {
           A Stitch Out of Place
         </h1>
         <p className="text-sm font-sans text-[#3B241C]/80 font-light leading-relaxed">
-          The creation or page you are searching for does not exist in our atelier archive, or has been gently moved.
+          We couldn’t find that page. It may have moved or the link may be out of date.
         </p>
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link
             href="/"
             className="w-full sm:w-auto px-8 py-3.5 bg-[#541B1B] hover:bg-[#722F37] text-[#FFF9F2] font-sans text-xs uppercase tracking-[0.2em] font-medium rounded-full transition-colors shadow-xs"
           >
-            Return to Atelier
+            Back to Shop
           </Link>
           <Link
             href="/products"
             className="w-full sm:w-auto px-8 py-3.5 border border-[#541B1B] hover:bg-[#541B1B] hover:text-[#FFF9F2] text-[#541B1B] font-sans text-xs uppercase tracking-[0.2em] font-medium rounded-full transition-colors"
           >
-            Explore Creations
+            Shop All
           </Link>
         </div>
       </div>

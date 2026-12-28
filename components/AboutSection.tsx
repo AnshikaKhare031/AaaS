@@ -1,159 +1,52 @@
-"use client";
-
-import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { Product } from "@/types/product";
-import { getActiveProducts } from "@/lib/supabase/products";
-import { matchesCategory } from "@/lib/constants/categories";
+import Link from "next/link";
+import { ArrowUpRight, Flower } from "lucide-react";
 
-interface AboutSectionProps {
-  initialProducts?: Product[];
-}
-
-export default function AboutSection({ initialProducts }: AboutSectionProps) {
-  const [products, setProducts] = useState<Product[]>(() => initialProducts || []);
-
-  useEffect(() => {
-    if (products.length > 0) return;
-
-    getActiveProducts()
-      .then((fetched) => {
-        if (fetched && fetched.length > 0) {
-          setProducts(fetched);
-        }
-      })
-      .catch((err) => {
-        console.error("AboutSection: error loading active products:", err);
-      });
-  }, [products.length]);
-
-  // Select an active product from the "Handbags" category that has a valid product image
-  const handbagProduct =
-    products.find(
-      (p) =>
-        p.is_active !== false &&
-        matchesCategory(p.category, "Handbags") &&
-        Boolean(p.image_url && p.image_url.trim().length > 0)
-    ) || null;
-
-  const imageUrl = handbagProduct?.image_url?.trim() || null;
-  const productName = handbagProduct?.name || handbagProduct?.title || "Handcrafted Crochet Handbag";
-  const imageAlt = `${productName} - Handcrafted Crochet by AAAS`;
-
-  const textVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] as const },
-    },
-  };
-
-  const imageVariants = {
-    hidden: { opacity: 0, scale: 0.98 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const, delay: 0.1 },
-    },
-  };
-
+export default function AboutSection() {
   return (
-    <section id="about" className="py-16 md:py-24 bg-[#541B1B] text-[#FFF9F2] overflow-hidden border-t border-b border-[#3B1018]">
-      <div className="max-w-6xl mx-auto px-6 md:px-10 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-        
-        {/* Left Column: Editorial Story */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-60px" }}
-          variants={textVariants}
-          className="lg:col-span-6 flex flex-col justify-center space-y-5"
-        >
-          {/* Main Editorial Headline */}
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-light tracking-tight text-[#FFF9F2] leading-[1.12]">
-            A LITTLE LOVE, <br />
-            <span className="italic font-normal text-[#EBCDB8]">
-              WOVEN INTO EVERY STITCH.
-            </span>
+    <section id="about" aria-labelledby="story-title" className="scroll-mt-20 bg-[#fbf2e7]">
+      <div className="mx-auto grid w-[88%] max-w-[1200px] items-center gap-10 py-12 md:grid-cols-2 md:gap-[8%] md:py-20 lg:py-24">
+        <div className="relative mx-auto w-full max-w-[540px] scale-[1.04] pb-[8%] pr-[12%] md:scale-110">
+          <Image
+            src="/images/crochet-rose.webp"
+            alt="Hands crocheting a burgundy rose with a gold hook"
+            width={1080}
+            height={1080}
+            className="w-full rounded-2xl"
+          />
+          <div className="absolute bottom-0 right-0 w-[37%] rotate-[6deg] bg-[#fffdf8] p-[1.6%] pb-[3.6%] shadow-[0_8px_24px_#49220f24]">
+            <span aria-hidden="true" className="absolute -top-[4%] left-1/4 h-[9%] w-1/2 -rotate-[11deg] bg-[#e5cc9f]/70" />
+            <Image
+              src="/images/potli.webp"
+              alt="The finished ivory potli bag trimmed with burgundy crochet roses"
+              width={1099}
+              height={1431}
+              className="w-full"
+            />
+          </div>
+        </div>
+
+        <div className="max-w-[30rem]">
+          <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[.22em] text-wine">
+            <Flower size={18} strokeWidth={1.5} aria-hidden="true" /> Our story
+          </p>
+          <h2 id="story-title" className="mt-5 font-serif text-[clamp(2.1rem,10.3vw,4rem)] md:text-[clamp(2.1rem,4.45vw,4rem)] font-[420] leading-[1.06] tracking-[-.02em] [word-spacing:.025em]">
+            From my hands<br />
+            <em className="text-[#973f42]">to yours.</em>
           </h2>
-          
-          <div className="space-y-3.5 text-[#FFF9F2]/90 font-sans font-light leading-relaxed text-sm sm:text-[15px]">
-            <p className="font-serif text-base sm:text-lg text-[#EBCDB8] italic font-normal leading-relaxed">
-              &ldquo;As a homemaker and mother, crochet has always been my quiet space of joy—a thread connecting patience, care, and creativity.&rdquo;
+          <div className="mt-6 space-y-4 text-pretty text-[15px] leading-[1.8] text-[#60443a] lg:text-base lg:leading-[1.8]">
+            <p>
+              Between caring for my family and looking after our home, I found a little time for myself with a crochet hook and a ball of yarn.
             </p>
             <p>
-              For years, my days have revolved around caring for my home and family. Amidst the busy rhythm of everyday life, holding a crochet hook and working with soft yarns became a creative interest that brought me immense calm and fulfillment.
+              I loved watching a few loops turn into a petal, then a rose, then a whole row of roses around a bag. That’s how AasCreation grew, one small piece at a time.
             </p>
-            <p>
-              With time, I felt a deep desire to give my creativity more space—to nurture this interest into something meaningful and lasting. That gentle decision became AAAS.
-            </p>
-            <p>
-              Crochet cannot be rushed. Every piece requires hours of patience, mindful focus, and heartfelt care. Because each stitch is made entirely by hand, no two pieces are ever identical, giving every creation its own warmth, character, and individuality.
-            </p>
-            <p>
-              Through AAAS, I am so grateful to share these handmade crochet creations with you. When you carry one of our pieces, you hold a tangible reflection of that time, care, and love.
-            </p>
-            <div className="pt-1">
-              <p className="font-serif text-base text-[#B58A58] italic font-medium">With love & gratitude,</p>
-              <p className="text-xs uppercase tracking-[0.2em] text-[#EBCDB8]/80 font-sans mt-0.5">The Founder & Mother Behind AAAS</p>
-            </div>
           </div>
-
-          {/* Key metrics / highlights */}
-          <div className="pt-5 grid grid-cols-2 gap-6 border-t border-[#EBCDB8]/30">
-            <div>
-              <span className="font-serif text-2xl sm:text-3xl font-light text-[#FFF9F2]">100%</span>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-[#EBCDB8] font-sans mt-0.5">Handmade Crochet</p>
-            </div>
-            <div>
-              <span className="font-serif text-2xl sm:text-3xl font-light text-[#B58A58]">Heartfelt</span>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-[#EBCDB8] font-sans mt-0.5">In Every Stitch</p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Right Column: Artisan Imagery loaded dynamically from Handbags category */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-60px" }}
-          variants={imageVariants}
-          className="lg:col-span-6 relative"
-        >
-          <div className="relative h-[340px] sm:h-[420px] lg:h-[480px] rounded-3xl overflow-hidden shadow-[0_16px_48px_rgba(59,16,24,0.35)] border border-[#EBCDB8]/30 bg-[#3B1018] group">
-            {imageUrl ? (
-              <>
-                <Image
-                  src={imageUrl}
-                  alt={imageAlt}
-                  fill
-                  className="object-cover transition-transform duration-1000 group-hover:scale-103"
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  unoptimized
-                />
-                {/* Subtle soft vignette */}
-                <div className="absolute inset-0 bg-radial from-transparent to-[#3B1018]/40 pointer-events-none" />
-              </>
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-4">
-                <span className="text-[#B58A58] text-3xl">✦</span>
-                <h3 className="font-serif text-2xl sm:text-3xl font-light text-[#FFF9F2]">
-                  AAAS Crochet Atelier
-                </h3>
-                <p className="text-xs text-[#FFF9F2]/70 font-sans font-light max-w-xs leading-relaxed">
-                  Every heirloom crochet handbag is patiently shaped by hand with patience, care, and love.
-                </p>
-              </div>
-            )}
-          </div>
-          
-          {/* Minimal botanical accent frame */}
-          <div className="absolute -bottom-4 -left-4 w-24 h-24 border-b border-l border-[#EBCDB8]/50 rounded-bl-3xl pointer-events-none hidden sm:block" />
-          <div className="absolute -top-4 -right-4 w-24 h-24 border-t border-r border-[#B58A58]/50 rounded-tr-3xl pointer-events-none hidden sm:block" />
-        </motion.div>
-
+          <Link href="/contact" className="group mt-6 inline-flex min-h-11 items-center gap-3 border-b border-wine text-sm font-semibold hover:text-wine">
+            Get in touch
+            <ArrowUpRight size={17} aria-hidden="true" className="motion-safe:transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
+        </div>
       </div>
     </section>
   );

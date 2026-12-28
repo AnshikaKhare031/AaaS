@@ -19,7 +19,7 @@ export default function TopPages({ pages }: TopPagesProps) {
         <div className="flex justify-between items-center border-b border-[#D9C4B0] pb-4 mb-4">
           <div>
             <h3 className="font-serif text-lg font-semibold text-[#541B1B]">Top Visited Routes</h3>
-            <p className="text-xs text-[#8B454B] font-sans mt-0.5">Most explored boutique paths</p>
+            <p className="text-xs text-[#8B454B] font-sans mt-0.5">Most visited pages</p>
           </div>
           {!pages && (
             <span className="text-[8px] bg-[#F8EEE2] border border-[#D9C4B0] text-[#8B454B] px-2.5 py-0.5 rounded-full font-sans uppercase font-medium">

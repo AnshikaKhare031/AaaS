@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Add Product | AaaS Admin",
-  description: "Create a new handmade creation in the store inventory.",
+  title: "Add Product | AasCreation Admin",
+  description: "Create a new handmade product in the store inventory.",
   robots: {
     index: false,
     follow: false,

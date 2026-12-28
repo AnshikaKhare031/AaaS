@@ -59,7 +59,7 @@ export default function EditProductFormClient({ product }: EditProductFormClient
     try {
       // 1. If a new image is selected, upload it via backend API
       if (imageFile) {
-        showToast("Uploading new creation photography...", "info");
+        showToast("Uploading new product photo...", "info");
         const uploadFormData = new FormData();
         uploadFormData.append("file", imageFile);
 
@@ -99,7 +99,7 @@ export default function EditProductFormClient({ product }: EditProductFormClient
         throw new Error(productErr.error || "Failed to update product.");
       }
 
-      showToast("Creation updated successfully!", "success");
+      showToast("Product updated successfully!", "success");
       
       // Redirect back to products view
       router.push("/admin/products");
@@ -121,9 +121,9 @@ export default function EditProductFormClient({ product }: EditProductFormClient
           className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-medium text-[#8B454B] hover:text-[#541B1B] transition-colors"
         >
           <ArrowLeft size={14} />
-          <span>Back to creations</span>
+          <span>Back to products</span>
         </Link>
-        <h1 className="font-serif text-3xl md:text-4xl text-[#541B1B] mt-3">Edit Atelier Creation</h1>
+        <h1 className="font-serif text-3xl md:text-4xl text-[#541B1B] mt-3">Edit Product</h1>
         <p className="text-xs font-sans text-[#3B241C]/80 font-light mt-1">
           Refine details and pricing for this piece.
         </p>
@@ -138,7 +138,7 @@ export default function EditProductFormClient({ product }: EditProductFormClient
             {/* Title / Name */}
             <div className="space-y-1.5">
               <label htmlFor="name" className="text-[10px] uppercase tracking-[0.15em] font-medium text-[#8B454B]">
-                Creation Name *
+                Product Name *
               </label>
               <input
                 id="name"
@@ -193,7 +193,7 @@ export default function EditProductFormClient({ product }: EditProductFormClient
           {/* Right Column: Image Upload & Preview */}
           <div className="space-y-2 flex flex-col">
             <span className="text-[10px] uppercase tracking-[0.15em] font-medium text-[#8B454B]">
-              Creation Photography
+              Product Photo
             </span>
             <div className="flex-grow flex flex-col justify-center items-center">
               {imagePreview ? (
@@ -243,7 +243,7 @@ export default function EditProductFormClient({ product }: EditProductFormClient
             rows={4}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Describe the artisan craft, stitch pattern, materials, and tactile details..."
+            placeholder="Describe the materials, size, colours and stitching..."
             className="w-full px-4 py-2.5 border border-[#D9C4B0] bg-[#FFF9F2] font-sans text-xs text-[#3B241C] focus:outline-none focus:border-[#541B1B] focus:ring-1 focus:ring-[#541B1B] placeholder-[#3B241C]/40 transition-colors resize-none rounded-lg"
           />
         </div>

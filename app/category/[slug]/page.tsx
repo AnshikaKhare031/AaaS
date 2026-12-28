@@ -2,7 +2,8 @@ import React, { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getActiveProductsServer } from "@/lib/supabase/products-server";
 import { getCategoryBySlug, matchesCategory } from "@/lib/constants/categories";
-import ProductGrid from "@/components/ProductGrid";
+import CatalogUnavailable from "@/components/CatalogUnavailable";
+import Catalog from "@/components/Catalog";
 import { ProductCardSkeleton } from "@/components/Skeletons";
 import { getCanonicalUrl, siteConfig } from "@/lib/seo";
 import { generateBreadcrumbSchema, serializeJsonLd } from "@/lib/schema";
@@ -62,7 +63,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   ]);
 
   return (
-    <section className="pt-28 pb-16 md:pt-36 md:pb-28 min-h-screen bg-[#F8EEE2]">
+    <section className="pt-28 pb-16 md:pt-36 md:pb-28 min-h-screen bg-[#fffaf4]">
       {/* Breadcrumb JSON-LD Structured Data */}
       <script
         type="application/ld+json"
@@ -70,13 +71,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
         {/* Category Header */}
-        <div className="max-w-2xl border-b border-[#D9C4B0] pb-6 md:pb-10 mb-10 md:mb-14 space-y-3 font-sans">
-          <div className="inline-flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#B58A58]" />
-            <span className="text-[10px] uppercase tracking-[0.24em] font-medium text-[#8B454B]">
-              Atelier Collection
-            </span>
-          </div>
+        <div className="max-w-2xl mb-7 space-y-3 font-sans">
           <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl tracking-tight text-[#541B1B] font-light">
             {category.name}
           </h1>
@@ -103,10 +98,11 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 }
 
 async function CategoryProductsContent({ categoryName }: { categoryName: string }) {
-  const allActive = await getActiveProductsServer();
+  const allActive = await getActiveProductsServer().catch(() => null);
+  if (!allActive) return <CatalogUnavailable />;
   const categoryProducts = allActive.filter((product) =>
     matchesCategory(product.category, categoryName)
   );
 
-  return <ProductGrid products={categoryProducts} />;
+  return <Catalog products={categoryProducts} />;
 }

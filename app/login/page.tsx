@@ -24,9 +24,9 @@ function LoginContent() {
     const err = errorDescParam || errorParam;
     if (err) {
       if (err === "auth-code-error") {
-        setMessage("Authentication link or session has expired. Please try signing in again.");
+        setMessage("This link may have expired or opened in another browser. If your email is confirmed, sign in below.");
       } else {
-        setMessage(decodeURIComponent(err));
+        setMessage(err);
       }
     }
   }, [errorParam, errorDescParam]);
@@ -119,23 +119,23 @@ function LoginContent() {
         <div className="space-y-6 max-w-xl">
           <Link href="/" className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#8B454B] hover:text-[#541B1B] transition-colors font-sans">
             <ArrowLeft size={12} />
-            Back to Boutique
+            Back to Shop
           </Link>
           <div className="space-y-3">
-            <span className="text-[10px] uppercase tracking-[0.25em] font-medium text-[#8B454B] font-sans">Patron Account</span>
+            <span className="text-[10px] uppercase tracking-[0.25em] font-medium text-[#8B454B] font-sans">My Account</span>
             <h1 className="font-serif text-4xl sm:text-5xl tracking-tight text-[#541B1B] font-light">Welcome back.</h1>
             <p className="text-sm sm:text-base text-[#3B241C] leading-relaxed max-w-lg font-sans font-light opacity-85">
-              Sign in to manage your orders, saved delivery addresses, and personal atelier selections.
+              Sign in to track orders and manage saved addresses.
             </p>
           </div>
           <div className="grid sm:grid-cols-2 gap-4 text-xs text-[#8B454B] font-sans">
             <div className="rounded-xl border border-[#D9C4B0] bg-[#FFF9F2] p-4 shadow-xs">
-              <p className="font-medium text-[#541B1B] mb-1 font-serif text-sm">Order Archive</p>
-              <p className="font-light leading-relaxed text-[#3B241C]/80">Track progress and view past artisan creations.</p>
+              <p className="font-medium text-[#541B1B] mb-1 font-serif text-sm">Order History</p>
+              <p className="font-light leading-relaxed text-[#3B241C]/80">Track current orders and view past purchases.</p>
             </div>
             <div className="rounded-xl border border-[#D9C4B0] bg-[#FFF9F2] p-4 shadow-xs">
               <p className="font-medium text-[#541B1B] mb-1 font-serif text-sm">One-Touch Google</p>
-              <p className="font-light leading-relaxed text-[#3B241C]/80">Effortless sign in with your verified profile.</p>
+              <p className="font-light leading-relaxed text-[#3B241C]/80">Sign in with your email or Google account.</p>
             </div>
           </div>
         </div>
@@ -143,7 +143,7 @@ function LoginContent() {
         <div className="bg-[#FFF9F2] border border-[#D9C4B0] rounded-2xl shadow-[0_2px_16px_rgba(84,27,27,0.03)] p-6 sm:p-8 md:p-10">
           <div className="space-y-2 mb-8">
             <h2 className="font-serif text-3xl text-[#541B1B] font-light">Sign In</h2>
-            <p className="text-xs text-[#8B454B] font-sans">Access your AaaS account.</p>
+            <p className="text-xs text-[#8B454B] font-sans">Access your AasCreation account.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">

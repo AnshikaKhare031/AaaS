@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createServerUserClient, createServerSupabaseClient } from "@/lib/supabase/server";
+import { createServerUserClient, ensureCustomerProfile } from "@/lib/supabase/server";
 
 export async function POST() {
   try {
@@ -13,33 +13,21 @@ export async function POST() {
       return NextResponse.json({ success: true, session: null });
     }
 
-    const serviceSupabase = createServerSupabaseClient();
     const fullName =
       (user.user_metadata?.full_name as string | undefined) ??
       (user.user_metadata?.name as string | undefined) ??
       user.email?.split("@")[0] ??
       null;
 
-    const { data: profile } = await serviceSupabase
-      .from("profiles")
-      .upsert(
-        {
-          id: user.id,
-          full_name: fullName,
-          email: user.email,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "id" }
-      )
-      .select("*")
-      .maybeSingle();
+    const profile = await ensureCustomerProfile(user.id, user.email, fullName);
+    if (!profile) return NextResponse.json({ success: false, error: "Unable to load profile." }, { status: 503 });
 
     return NextResponse.json({
       success: true,
       user: {
         id: user.id,
         email: user.email,
-        fullName,
+        fullName: profile.full_name || fullName,
         avatarUrl: null,
       },
       profile,

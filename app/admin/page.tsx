@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth/require-admin";
 import React from "react";
 import type { Metadata } from "next";
 import { getProductsServer } from "@/lib/supabase/products-server";
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
+  await requireAdmin();
   const products = await getProductsServer();
 
   return <DashboardClient products={products} />;

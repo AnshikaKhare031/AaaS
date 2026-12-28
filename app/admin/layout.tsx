@@ -1,5 +1,6 @@
 "use client";
 
+import BrandLogo from "@/components/BrandLogo";
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -38,7 +39,7 @@ export default function AdminLayout({
         {/* Mobile Header */}
         <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-[#FFF9F2] border-b border-[#D9C4B0] z-40 px-6 flex items-center justify-between">
           <Link href="/admin" className="font-serif text-lg font-light tracking-wide text-[#541B1B]">
-            AaaS <span className="text-[#B58A58] font-light italic font-sans text-xs">Atelier Admin</span>
+            <BrandLogo compact /> <span className="sr-only">Admin</span>
           </Link>
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -66,7 +67,7 @@ export default function AdminLayout({
             {/* Sidebar Logo Header */}
             <div className="h-20 border-b border-[#D9C4B0] px-6 flex items-center justify-between">
               <Link href="/admin" className="font-serif text-xl font-light tracking-wide text-[#541B1B]">
-                AaaS <span className="text-[#B58A58] font-light italic font-sans text-xs">Atelier</span>
+                <BrandLogo compact /> <span className="sr-only">Admin</span>
               </Link>
               <button
                 onClick={() => setSidebarOpen(false)}
@@ -126,7 +127,7 @@ export default function AdminLayout({
               className="flex items-center justify-center gap-2 w-full py-2.5 rounded-full border border-[#D9C4B0] hover:bg-[#F8EEE2] text-[10px] font-medium text-[#8B454B] hover:text-[#541B1B] tracking-[0.2em] uppercase transition-colors"
             >
               <ArrowLeft size={13} />
-              <span>Back to Boutique</span>
+              <span>Back to Shop</span>
             </Link>
           </div>
         </aside>

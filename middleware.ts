@@ -55,7 +55,7 @@ export async function middleware(request: NextRequest) {
 
   let user = null;
 
-  if (supabaseUrl && supabaseAnonKey) {
+  if (isCustomerProtectedPath(pathname) && supabaseUrl && supabaseAnonKey) {
     const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
       cookies: {
         getAll() {

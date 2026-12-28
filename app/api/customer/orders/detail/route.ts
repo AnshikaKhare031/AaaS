@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const orderNumber = searchParams.get("order");
 
-    if (!orderNumber) {
+    if (!orderNumber || orderNumber.length > 100) {
       return NextResponse.json(
         { success: false, error: "Order number is required." },
         { status: 400 }
@@ -28,12 +28,13 @@ export async function GET(req: NextRequest) {
     // 2. Fetch the order details.
     const { data: order, error: fetchError } = await supabase
       .from("orders")
-      .select("*")
+      .select("id, user_id, order_number, created_at, customer_name, customer_email, customer_phone, shipping_name, shipping_phone, shipping_email, shipping_address, shipping_city, shipping_state, shipping_pincode, items, subtotal, total, payment_status, order_status, razorpay_payment_id")
+      .eq("user_id", session.user.id)
       .eq("order_number", orderNumber)
       .maybeSingle();
 
     if (fetchError) {
-      console.error("Database error while fetching order:", fetchError);
+      console.error("Order detail query failed", fetchError.code);
       return NextResponse.json(
         { success: false, error: "Database error occurred." },
         { status: 500 }

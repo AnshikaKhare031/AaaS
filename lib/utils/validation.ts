@@ -56,3 +56,19 @@ export async function parseJsonObject(
     return { ok: false };
   }
 }
+
+// A cart has one line per product. Enforce the same 99-unit cap across duplicate lines.
+export function parseOrderItems(items: unknown) {
+  if (!Array.isArray(items) || !items.length) return null;
+  const quantities = new Map<string, number>();
+  for (const item of items) {
+    const id = item?.product?.id;
+    const quantity = item?.quantity;
+    if (!isValidUuid(id) || !Number.isInteger(quantity) || quantity < 1) return null;
+    const productId = id.trim().toLowerCase();
+    const total = (quantities.get(productId) ?? 0) + quantity;
+    if (total > 99) return null;
+    quantities.set(productId, total);
+  }
+  return Array.from(quantities, ([productId, quantity]) => ({ productId, quantity }));
+}

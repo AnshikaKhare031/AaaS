@@ -462,7 +462,8 @@ function CheckoutContent() {
         key: razorpayKey,
         amount: amountInPaise,
         currency: currency,
-        name: "AaaS",
+        name: "AasCreation",
+        image: new URL("/images/aascreation-logo.png", window.location.origin).href,
         description: "Premium Handmade Crochet Order",
         order_id: razorpayOrderId,
         handler: async function (response: RazorpaySuccessResponse) {
@@ -1149,7 +1150,7 @@ function CheckoutContent() {
                       <p className="font-sans text-xs text-[#8B454B]">Order Number: <strong className="font-medium text-[#541B1B]">{createdOrder.number}</strong></p>
                       <div className="font-sans text-[11px] text-[#8B454B] mt-2 space-y-1.5 leading-relaxed">
                         <p className="font-medium text-[#541B1B]">Payment verified successfully.</p>
-                        <p>Thank you for choosing AaaS Handmade Crochet.</p>
+                        <p>Thank you for choosing AasCreation.</p>
                         <p>Your piece is now being thoughtfully prepared.</p>
                       </div>
                     </div>
@@ -1225,7 +1226,7 @@ function CheckoutContent() {
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-[#541B1B] hover:text-[#722F37] transition-colors uppercase tracking-[0.15em] font-sans"
               >
                 <MessageCircle size={14} className="text-[#541B1B] transition-transform duration-300 hover:scale-110" />
-                <span>Chat with our Atelier on WhatsApp</span>
+                <span>Chat with us on WhatsApp</span>
               </a>
             </div>
 

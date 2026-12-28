@@ -7,17 +7,17 @@ import { Search, Heart, MessageSquare, PackageCheck } from "lucide-react";
 const steps = [
   {
     icon: Search,
-    title: "Explore the Atelier",
-    description: "Browse curated crochet accessories, hand-painted plaques, and handcrafted pouches.",
+    title: "Browse the Shop",
+    description: "Browse crochet bags, keychains and accessories.",
   },
   {
     icon: Heart,
     title: "Select Your Piece",
-    description: "Choose your favorite handcrafted piece from our boutique collections of artisan creations.",
+    description: "Choose your favourite piece.",
   },
   {
     icon: MessageSquare,
-    title: "Direct Artisan Support",
+    title: "Get Help",
     description: "Reach out effortlessly through WhatsApp or email for any questions, styling, or sizing guidance.",
   },
   {
@@ -56,7 +56,7 @@ export default function HowItWorks() {
           <div className="inline-flex items-center justify-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#541B1B]" />
             <span className="text-[10px] uppercase tracking-[0.24em] font-medium text-[#8B454B] font-sans">
-              The Artisan Process
+              How It Works
             </span>
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-light tracking-tight text-[#541B1B]">

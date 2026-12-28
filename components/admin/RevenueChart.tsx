@@ -67,7 +67,7 @@ export default function RevenueChart({ data }: RevenueChartProps) {
       <div className="flex justify-between items-center border-b border-[#D9C4B0] pb-4">
         <div>
           <h3 className="font-serif text-xl font-semibold text-[#541B1B]">Revenue Trajectory</h3>
-          <p className="text-xs text-[#8B454B] font-sans mt-0.5">Last 30 days of atelier orders</p>
+          <p className="text-xs text-[#8B454B] font-sans mt-0.5">Orders in the last 30 days</p>
         </div>
         <div className="text-right">
           <span className="text-[9px] uppercase tracking-[0.15em] text-[#8B454B] font-medium font-sans">Total Volume</span>

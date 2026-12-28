@@ -7,13 +7,13 @@ import { contactConfig } from "@/lib/contact";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Shipping Policy | AaaS Atelier",
-  description: "Learn about our processing timelines, estimated domestic shipping times, and tracking details at AaaS Atelier.",
+  title: "Shipping Policy",
+  description: "Learn about our processing timelines, estimated domestic shipping times, and tracking details at AasCreation.",
   alternates: {
     canonical: getCanonicalUrl("/shipping-policy"),
   },
   openGraph: {
-    title: "Shipping Policy | AaaS Atelier",
+    title: "Shipping Policy | AasCreation",
     description: "Read details about order processing, packing precautions, and estimated delivery dates across India.",
   },
 };
@@ -35,7 +35,7 @@ export default function ShippingPolicyPage() {
       <div className="space-y-6 font-sans text-sm md:text-base leading-relaxed text-[#3B241C]/85">
         
         <p>
-          Thank you for choosing AaaS! Because our crochet creations are handmade and customized, they require dedicated artisanal preparation and protective packaging to arrive safely at your doorstep. Below is our shipping workflow and terms.
+          We make each crochet piece by hand and pack it carefully before shipping. Here’s how long each step takes.
         </p>
 
         {/* Section 1 */}
@@ -57,7 +57,7 @@ export default function ShippingPolicyPage() {
             2. Crafting & Processing Time
           </h3>
           <p>
-            Unlike mass-produced items, our crochet pieces and custom heirlooms are created by hand with patience and care.
+            Unlike mass-produced items, our crochet pieces and custom orders are created by hand with patience and care.
           </p>
           <ul className="list-disc pl-5 space-y-1 mt-2">
             <li><strong>Standard Orders:</strong> Processed and packed within <strong>2 to 4 business days</strong> from payment confirmation.</li>
@@ -90,7 +90,7 @@ export default function ShippingPolicyPage() {
             4. Order Tracking
           </h3>
           <p>
-            As soon as your package is dispatched, we send you a confirmation message with the shipment details and courier tracking information. You can track your shipment status in real time by signing in to your patron account and visiting our <a href="/track-order" className="text-[#541B1B] hover:text-[#722F37] underline font-semibold">Track Order</a> page with your Order Number and registered Email Address.
+            As soon as your package is dispatched, we send you a confirmation message with the shipment details and courier tracking information. You can track your shipment status in real time by signing in to your account and visiting our <a href="/track-order" className="text-[#541B1B] hover:text-[#722F37] underline font-semibold">Track Order</a> page with your Order Number and registered Email Address.
           </p>
         </div>
 
@@ -100,7 +100,7 @@ export default function ShippingPolicyPage() {
             5. Delivery Address Accuracy
           </h3>
           <p>
-            Customers are responsible for providing complete and correct shipping details (including house number, street, landmark, and a valid 6-digit PIN code) during checkout. AaaS cannot be held liable for delivery failures, delays, or packages returned to us due to incorrect address formats or missing contact numbers.
+            Customers are responsible for providing complete and correct shipping details (including house number, street, landmark, and a valid 6-digit PIN code) during checkout. AasCreation cannot be held liable for delivery failures, delays, or packages returned to us due to incorrect address formats or missing contact numbers.
           </p>
         </div>
 
@@ -113,7 +113,7 @@ export default function ShippingPolicyPage() {
             For any concerns regarding dispatch schedules or address corrections, please reach out:
           </p>
           <div className="bg-[#F8EEE2] p-4 rounded-xl border border-[#D9C4B0] mt-2 space-y-1 font-sans text-sm">
-            <p><strong>Email:</strong> <a href={`mailto:${contactConfig.supportEmail}`} className="underline text-[#541B1B] hover:text-[#722F37]">{contactConfig.supportEmail}</a></p>
+            <p><strong>Contact:</strong> <a href={contactConfig.supportEmail ? `mailto:${contactConfig.supportEmail}` : "/contact"} className="underline text-[#541B1B] hover:text-[#722F37]">{contactConfig.supportEmail || "Get in touch"}</a></p>
             <p><strong>Instagram:</strong> <a href={contactConfig.instagramUrl} target="_blank" rel="noopener noreferrer" className="underline text-[#541B1B] hover:text-[#722F37]">{contactConfig.instagramHandle}</a></p>
           </div>
         </div>

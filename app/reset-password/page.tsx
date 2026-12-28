@@ -76,11 +76,11 @@ function ResetPasswordContent() {
 
         <div className="bg-[#FFF9F2] border border-[#D9C4B0] rounded-2xl shadow-[0_2px_16px_rgba(84,27,27,0.03)] p-6 sm:p-8 md:p-10 max-w-xl mx-auto">
           <div className="space-y-2 mb-8">
-            <span className="text-[10px] uppercase tracking-[0.25em] font-medium text-[#8B454B] font-sans">Patron Credentials</span>
+            <span className="text-[10px] uppercase tracking-[0.25em] font-medium text-[#8B454B] font-sans">Account Security</span>
             <h1 className="font-serif text-3xl sm:text-4xl text-[#541B1B] font-light">Set a New Password</h1>
             <p className="text-xs text-[#8B454B] font-sans font-light">
               {hasSession
-                ? "Choose a new secure password for your atelier account."
+                ? "Choose a new password for your account."
                 : "Open this page from your email recovery link to continue."}
             </p>
           </div>

@@ -1,3 +1,4 @@
+import { contactConfig } from "@/lib/contact";
 import { Order } from "@/types/order";
 import { SHIPPING_FREE_THRESHOLD, SHIPPING_FLAT_CHARGE } from "@/lib/shipping";
 
@@ -33,7 +34,7 @@ export function renderCustomerOrderHtml(order: Order): string {
   const itemsHtml = order.items
     .map((item) => {
       const lineTotal = item.product.price * item.quantity;
-      const productTitle = escapeHtml(item.product.title || item.product.name || "Handcrafted Creation");
+      const productTitle = escapeHtml(item.product.title || item.product.name || "Handmade Item");
       const productCategory = escapeHtml(item.product.category || "Handcrafted");
       return `
         <tr>
@@ -69,7 +70,7 @@ export function renderCustomerOrderHtml(order: Order): string {
       <div style="max-width: 600px; background-color: #ffffff; margin: 0 auto; border-radius: 24px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
         <!-- Header -->
         <div style="background-color: #541B1B; padding: 40px 24px; text-align: center;">
-          <h1 style="color: #ffffff; font-size: 28px; font-weight: bold; letter-spacing: 2px; margin: 0; font-family: 'Playfair Display', Georgia, serif;">AaaS Atelier</h1>
+          <h1 style="color: #ffffff; font-size: 28px; font-weight: bold; letter-spacing: 2px; margin: 0; font-family: 'Playfair Display', Georgia, serif;">AasCreation</h1>
           <div style="color: #f3e8ff; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; margin-top: 4px; opacity: 0.8;">Luxury Handcrafted Crochet</div>
         </div>
 
@@ -158,10 +159,10 @@ export function renderCustomerOrderHtml(order: Order): string {
         <!-- Footer -->
         <div style="background-color: #f8fafc; border-top: 1px solid #f1f5f9; padding: 24px; text-align: center; font-family: system-ui, -apple-system, sans-serif;">
           <p style="font-size: 12px; color: #64748b; margin: 0; line-height: 1.4;">
-            Thank you for supporting slow handcrafted artisan crochet!
+            Thank you for supporting our small business!
           </p>
           <p style="font-size: 10px; color: #64748b; margin: 8px 0 0 0; line-height: 1.4; opacity: 0.8;">
-            AaaS Atelier, India. If you have questions about your order, please contact our support team at hello@aaasatelier.in.
+            AasCreation, India. For help with your order, contact us at ${escapeHtml(contactConfig.supportEmail || contactConfig.whatsAppDisplay)}.
           </p>
         </div>
       </div>
@@ -184,7 +185,7 @@ export function renderAdminOrderHtml(order: Order): string {
   const itemsHtml = order.items
     .map((item) => {
       const lineTotal = item.product.price * item.quantity;
-      const productTitle = escapeHtml(item.product.title || item.product.name || "Handcrafted Creation");
+      const productTitle = escapeHtml(item.product.title || item.product.name || "Handmade Item");
       const productCategory = escapeHtml(item.product.category || "Handcrafted");
       return `
         <tr>
@@ -221,7 +222,7 @@ export function renderAdminOrderHtml(order: Order): string {
       <div style="max-width: 600px; background-color: #ffffff; margin: 0 auto; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden;">
         <!-- Header -->
         <div style="background-color: #541B1B; padding: 32px 24px; text-align: center;">
-          <h1 style="color: #ffffff; font-size: 20px; font-weight: bold; letter-spacing: 2px; margin: 0;">AaaS Atelier</h1>
+          <h1 style="color: #ffffff; font-size: 20px; font-weight: bold; letter-spacing: 2px; margin: 0;">AasCreation</h1>
           <div style="color: #f3e8ff; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; margin-top: 4px; opacity: 0.85;">Admin Notification</div>
         </div>
 

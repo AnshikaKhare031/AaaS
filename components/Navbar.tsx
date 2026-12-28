@@ -4,14 +4,15 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ChevronDown, UserRound, LogOut, CircleUserRound, Loader2 } from "lucide-react";
+import { Search, Menu, X, ChevronDown, UserRound, LogOut, CircleUserRound, Loader2 } from "lucide-react";
 import CartButton from "@/components/Cart/CartButton";
 import { useCustomerAuth } from "@/context/CustomerAuthContext";
-import AaaSLogo from "@/components/AaaSLogo";
+import MarqueeBanner from "./MarqueeBanner";
+import BrandLogo from "@/components/BrandLogo";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/products", label: "All Products" },
+  { href: "/products", label: "Shop all" },
   { href: "/category/handbags", label: "Handbags" },
   { href: "/category/keychains", label: "Keychains" },
   { href: "/category/accessories", label: "Accessories" },
@@ -43,6 +44,26 @@ export default function Navbar() {
     setProfileOpen(false);
     setIsOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!profileOpen && !isOpen) return;
+    function close() {
+      setProfileOpen(false);
+      setIsOpen(false);
+    }
+    function dismiss(event: KeyboardEvent) {
+      if (event.key === "Escape") close();
+    }
+    function outside(event: PointerEvent) {
+      if (event.target instanceof Element && !event.target.closest("header")) close();
+    }
+    document.addEventListener("keydown", dismiss);
+    document.addEventListener("pointerdown", outside);
+    return () => {
+      document.removeEventListener("keydown", dismiss);
+      document.removeEventListener("pointerdown", outside);
+    };
+  }, [profileOpen, isOpen]);
 
   if (pathname?.startsWith("/admin")) return null;
 
@@ -79,34 +100,29 @@ export default function Navbar() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50">
 
-      {/* Main Navbar */}
-      <div
-        className={`transition-all duration-300 ${
-          scrolled
-            ? "bg-[#FFF9F2]/95 backdrop-blur-md border-b border-[#D9C4B0] py-3.5 shadow-[0_4px_20px_rgba(84,27,27,0.04)]"
-            : "bg-[#F8EEE2] border-b border-[#D9C4B0]/60 py-4 md:py-5"
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 flex justify-between items-center">
+      {pathname === "/" && !scrolled && <MarqueeBanner/>}
+      <div className="bg-[#fffaf4] border-b border-[#eadbcf]">
+        <div className="w-[90%] max-w-[1350px] mx-auto h-[72px] md:h-20 flex justify-between items-center">
         {/* Brand Logo */}
         <Link
           href="/"
           className="group flex items-center active:scale-[0.99] transition-transform duration-200"
-          aria-label="AaaS Handmade Crochet Home"
+          aria-label="AasCreation Handmade Crochet Home"
         >
-          <AaaSLogo variant="dark" size="md" />
+          <BrandLogo priority />
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center space-x-7">
+        <nav className="hidden lg:flex items-center gap-6 xl:gap-9">
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative py-1 text-xs uppercase tracking-[0.16em] font-sans font-medium transition-colors duration-200 ${
-                  isActive ? "text-[#541B1B] font-semibold" : "text-[#8B454B] hover:text-[#541B1B]"
+                aria-current={isActive ? "page" : undefined}
+                className={`relative py-1 text-[15px] font-sans font-medium transition-colors duration-200 ${
+                  isActive ? "text-[#541B1B] font-semibold" : "text-[#51362e] hover:text-wine"
                 }`}
               >
                 {link.label}
@@ -121,16 +137,11 @@ export default function Navbar() {
             );
           })}
 
-          <div className="h-4 w-px bg-[#D9C4B0]" aria-hidden="true" />
-
-          {/* Cart Trigger */}
-          <CartButton />
-
-          {/* User Auth state */}
+        </nav>
+        <div className="hidden lg:flex items-center gap-3 text-burgundy">
+          <Link href="/products?search=1" aria-label="Search products" className="p-2"><Search size={21}/></Link>
           {isLoading ? (
-            <span className="px-5 py-2 rounded-full text-[11px] uppercase tracking-widest bg-[#EBCDB8]/50 text-[#8B454B] font-medium animate-pulse font-sans">
-              Loading
-            </span>
+            <span className="p-2" aria-label="Loading account"><UserRound size={21}/></span>
           ) : user ? (
             <div className="relative">
               <button
@@ -208,15 +219,17 @@ export default function Navbar() {
           ) : (
             <Link
               href={`/login${pathname !== "/login" ? `?next=${encodeURIComponent(pathname || "/")}` : ""}`}
-              className="px-5 py-2 rounded-full text-xs uppercase tracking-[0.16em] font-sans font-medium bg-[#541B1B] text-[#FFF9F2] hover:bg-[#722F37] transition-all duration-200 shadow-xs hover:shadow-sm"
+              aria-label="Sign in" className="p-2"
             >
-              Sign In
+              <UserRound size={21}/>
             </Link>
           )}
-        </nav>
+          <CartButton />
+        </div>
 
         {/* Mobile Actions: Cart & Hamburger */}
-        <div className="flex lg:hidden items-center space-x-1.5">
+        <div className="flex lg:hidden items-center space-x-0.5">
+          <Link href="/products?search=1" aria-label="Search products" className="p-2 text-burgundy"><Search size={20}/></Link>
           <CartButton />
 
           {!isLoading && user ? (
@@ -228,18 +241,12 @@ export default function Navbar() {
             >
               <span>{initials}</span>
             </button>
-          ) : !isLoading ? (
-            <Link
-              href={`/login${pathname !== "/login" ? `?next=${encodeURIComponent(pathname || "/")}` : ""}`}
-              className="px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-wider font-sans font-medium bg-[#541B1B] text-[#FFF9F2] hover:bg-[#722F37]"
-            >
-              Login
-            </Link>
           ) : null}
 
           <button
             onClick={() => setIsOpen(!isOpen)}
             className="p-2 text-[#541B1B] hover:text-[#722F37] transition-colors cursor-pointer"
+            aria-expanded={isOpen}
             aria-label={isOpen ? "Close Menu" : "Open Menu"}
           >
             {isOpen ? <X size={22} /> : <Menu size={22} />}
@@ -256,7 +263,7 @@ export default function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25, ease: "easeInOut" }}
-            className="lg:hidden bg-[#F8EEE2] border-b border-[#D9C4B0] overflow-hidden"
+            className="lg:hidden bg-[#F8EEE2] border-b border-[#D9C4B0] max-h-[calc(100dvh-115px)] overflow-y-auto"
           >
             <nav className="flex flex-col px-6 py-6 space-y-4">
               {navLinks.map((link) => {

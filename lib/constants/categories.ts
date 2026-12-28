@@ -9,8 +9,8 @@ export const AAAS_CATEGORIES: CategoryConfig[] = [
   {
     slug: "handbags",
     name: "Handbags",
-    description: "Artisan-stitched crochet handbags, heirloom potlis, and everyday totes crafted with luxury yarn.",
-    heroTagline: "Carry pure artisan elegance with every stitch.",
+    description: "Handmade crochet bags, from drawstring potlis to everyday totes.",
+    heroTagline: "Crochet bags for every day.",
   },
   {
     slug: "keychains",
@@ -21,7 +21,7 @@ export const AAAS_CATEGORIES: CategoryConfig[] = [
   {
     slug: "accessories",
     name: "Accessories",
-    description: "Exquisite handmade lifestyle accents, pouches, and wearable crochet accessories.",
+    description: "Handmade hair clips, bows and other crochet accessories.",
     heroTagline: "Refined handmade accents designed to cherish.",
   },
 ];
@@ -43,7 +43,7 @@ export function getCategoryBySlug(slug: string): CategoryConfig | undefined {
 }
 
 /**
- * Check if a given slug corresponds to a valid canonical AaaS category.
+ * Check if a given slug corresponds to a valid canonical AasCreation category.
  */
 export function isValidCategorySlug(slug: string): boolean {
   return Boolean(getCategoryBySlug(slug));

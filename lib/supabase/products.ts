@@ -8,7 +8,7 @@ import { Product } from "@/types/product";
 function parseProduct(product: any): Product {
   if (!product) return product;
 
-  const name = product.name || product.title || "Untitled Creation";
+  const name = product.name || product.title || "Untitled Product";
   const imageUrl = product.image_url || (Array.isArray(product.images) && product.images[0]) || "";
 
   return {

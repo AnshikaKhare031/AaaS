@@ -8,7 +8,7 @@ import { Product } from "@/types/product";
 function parseProduct(product: any): Product {
   if (!product) return product;
 
-  const name = product.name || product.title || "Untitled Creation";
+  const name = product.name || product.title || "Untitled Product";
   const imageUrl = product.image_url || (Array.isArray(product.images) && product.images[0]) || "";
 
   return {
@@ -56,13 +56,16 @@ export async function getProductsServer(): Promise<Product[]> {
 /**
  * Fetch all active storefront products from the products table on the server (is_active = true).
  */
-export async function getActiveProductsServer(): Promise<Product[]> {
+export async function getActiveProductsServer(ids?: string[]): Promise<Product[]> {
+  if (ids?.length === 0) return [];
   const supabase = createServerSupabaseClient();
-  const { data, error } = await supabase
+  const query = supabase
     .from("products")
     .select("*")
-    .eq("is_active", true)
-    .order("created_at", { ascending: false });
+    .eq("is_active", true);
+  const { data, error } = await (ids
+    ? query.in("id", ids)
+    : query.order("created_at", { ascending: false }));
 
   if (error) {
     console.error("Server error fetching active products:", {
@@ -158,6 +161,7 @@ export async function updateProductServer(
     price?: number;
     category?: string;
     image_url?: string;
+    is_active?: boolean;
   } & Record<string, unknown>
 ): Promise<Product> {
   const supabase = createServerSupabaseClient();
@@ -177,6 +181,7 @@ export async function updateProductServer(
   if (product.category !== undefined) {
     dbPayload.category = product.category.toString().trim();
   }
+  if (typeof product.is_active === "boolean") dbPayload.is_active = product.is_active;
   if (product.image_url !== undefined) {
     const img = product.image_url.toString().trim();
     dbPayload.image_url = img;

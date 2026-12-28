@@ -47,7 +47,7 @@ export default function RevenueSummary({ summary }: RevenueSummaryProps) {
       <div>
         <div className="border-b border-[#D9C4B0] pb-4 mb-4">
           <h3 className="font-serif text-xl font-semibold text-[#541B1B]">Financial Summary</h3>
-          <p className="text-xs text-[#8B454B] font-sans mt-0.5">Aggregate atelier performance</p>
+          <p className="text-xs text-[#8B454B] font-sans mt-0.5">Total sales</p>
         </div>
 
         <div className="grid grid-cols-2 gap-3.5">
