@@ -9,10 +9,10 @@ export async function GET() {
   try {
     const admin = await isAuthenticated();
     const products = admin ? await getProductsServer() : await getActiveProductsServer();
-    return NextResponse.json(products);
+    return NextResponse.json(products, { headers: { "Cache-Control": "private, no-store" } });
   } catch (err) {
     console.error("GET /api/products error:", err);
-    const errorMessage = err instanceof Error ? err.message : "Failed to fetch products";
+    const errorMessage = "Failed to fetch products";
     return NextResponse.json({ error: errorMessage }, { status: 500 });
   }
 }
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
     return NextResponse.json(newProduct, { status: 201 });
   } catch (err) {
     console.error("POST /api/products error:", err);
-    const errorMessage = err instanceof Error ? err.message : "Failed to create product";
+    const errorMessage = "Failed to create product";
     return NextResponse.json({ error: errorMessage }, { status: 500 });
   }
 }

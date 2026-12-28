@@ -1,5 +1,6 @@
+import { offerAvailability } from "./inventory";
 import { Product } from "@/types/product";
-import { siteConfig } from "./seo";
+import { siteConfig, getCanonicalUrl } from "./seo";
 import { contactConfig } from "./contact";
 
 /**
@@ -7,7 +8,7 @@ import { contactConfig } from "./contact";
  */
 export function generateProductSchema(product: Product) {
   const productName = product.name || product.title || "Handcrafted Piece";
-  const cleanDescription = product.description || `Buy ${productName} from ${siteConfig.brandName}. Premium handcrafted crochet and artisan lifestyle collection.`;
+  const cleanDescription = product.description || `Buy ${productName} from ${siteConfig.brandName}. Handmade crochet from India.`;
   
   return {
     "@context": "https://schema.org" as const,
@@ -24,7 +25,7 @@ export function generateProductSchema(product: Product) {
       "url": `${siteConfig.url}/product/${product.id}`,
       "priceCurrency": "INR",
       "price": product.price,
-      "availability": "https://schema.org/InStock" as const,
+      "availability": offerAvailability(product.id),
       "itemCondition": "https://schema.org/NewCondition" as const,
     },
     "category": product.category,
@@ -44,13 +45,13 @@ export function generateOrganizationSchema() {
     "@type": "Organization" as const,
     "name": siteConfig.brandName,
     "url": siteConfig.url,
-    "logo": siteConfig.defaultOgImage,
+    "logo": getCanonicalUrl("/images/aascreation-logo.png"),
     "sameAs": socialLinks,
     "contactPoint": {
       "@type": "ContactPoint" as const,
       "telephone": contactConfig.whatsAppDisplay,
       "contactType": "customer support",
-      "email": contactConfig.supportEmail,
+      "email": contactConfig.supportEmail || undefined,
     }
   };
 }

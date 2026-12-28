@@ -123,9 +123,9 @@ export default function AnalyticsClient() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#D9C4B0] pb-6">
         <div>
           <span className="text-[10px] uppercase tracking-[0.25em] text-[#B58A58] font-medium font-sans">Business Intelligence</span>
-          <h1 className="font-serif text-3xl md:text-4xl text-[#541B1B] mt-1">Atelier Performance</h1>
+          <h1 className="font-serif text-3xl md:text-4xl text-[#541B1B] mt-1">Store Performance</h1>
           <p className="text-xs text-[#3B241C]/80 font-light mt-1 mb-2">
-            Overview of creation acquisitions, patron engagement, and boutique commerce metrics.
+            See how sales, orders and customer activity have changed.
           </p>
           {analytics && <AnalyticsTimestamp timestamp={analytics.lastUpdated} />}
         </div>
@@ -145,7 +145,7 @@ export default function AnalyticsClient() {
         </div>
       ) : error ? (
         <div className="bg-[#FFF9F2] border border-[#A83232]/30 rounded-2xl p-6 text-[#A83232] text-xs flex items-center gap-3">
-          <span>Failed to load atelier business analytics. Please reload the page.</span>
+          <span>Couldn’t load store analytics. Please reload the page.</span>
         </div>
       ) : analytics ? (
         <div className="space-y-8">
@@ -232,7 +232,7 @@ export default function AnalyticsClient() {
           {/* Traffic Overview & Details Row (Phase 3) */}
           <div className="space-y-6 border-t border-[#D9C4B0] pt-6">
             <div>
-              <h3 className="font-serif text-xl font-semibold text-[#541B1B]">Patron Traffic & Footfall</h3>
+              <h3 className="font-serif text-xl font-semibold text-[#541B1B]">Store Traffic</h3>
               <p className="text-xs text-[#3B241C]/80 font-sans mt-0.5">Visitor exploration channels and interaction funnel</p>
             </div>
             

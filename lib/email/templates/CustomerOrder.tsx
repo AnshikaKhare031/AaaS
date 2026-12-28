@@ -1,3 +1,4 @@
+import { contactConfig } from "@/lib/contact";
 import React from "react";
 import { Order } from "@/types/order";
 import { SHIPPING_FREE_THRESHOLD, SHIPPING_FLAT_CHARGE } from "@/lib/shipping";
@@ -32,7 +33,7 @@ export default function CustomerOrderEmail({ order }: CustomerOrderEmailProps) {
       boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.05)",
     },
     header: {
-      backgroundColor: "#541B1B", // AaaS luxury burgundy
+      backgroundColor: "#541B1B", // AasCreation luxury burgundy
       padding: "40px 24px",
       textAlign: "center" as const,
     },
@@ -160,7 +161,7 @@ export default function CustomerOrderEmail({ order }: CustomerOrderEmailProps) {
       <div style={styles.container}>
         {/* Header */}
         <div style={styles.header}>
-          <h1 style={styles.logo}>AaaS Atelier</h1>
+          <h1 style={styles.logo}>AasCreation</h1>
           <div style={styles.logoSub}>Luxury Handcrafted Crochet</div>
         </div>
 
@@ -263,10 +264,10 @@ export default function CustomerOrderEmail({ order }: CustomerOrderEmailProps) {
         {/* Footer */}
         <div style={styles.footer}>
           <p style={styles.footerText}>
-            Thank you for supporting slow handcrafted artisan crochet!
+            Thank you for supporting our small business!
           </p>
           <p style={{ ...styles.footerText, marginTop: "8px", fontSize: "10px", opacity: 0.8 }}>
-            AaaS Atelier, India. If you have questions about your order, please contact our support team at hello@aaasatelier.in.
+            AasCreation, India. For help with your order, contact us at {contactConfig.supportEmail || contactConfig.whatsAppDisplay}.
           </p>
         </div>
       </div>

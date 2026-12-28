@@ -59,12 +59,14 @@ export function CustomerAuthProvider({ children }: { children: React.ReactNode }
       }
 
       const data = await response.json();
-      if (data.profile) {
+      if (sessionRef.current?.user.id !== activeSession.user.id) return;
+      if (data.profile?.id === activeSession.user.id) {
         setProfile(data.profile);
         return;
       }
       throw new Error("No profile returned.");
     } catch {
+      if (sessionRef.current?.user.id !== activeSession.user.id) return;
       setProfile({
         id: activeSession.user.id,
         full_name:
@@ -109,7 +111,7 @@ export function CustomerAuthProvider({ children }: { children: React.ReactNode }
       setIsLoading(false);
     });
 
-    const { data: authListener } = supabase.auth.onAuthStateChange(async (event, nextSession) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!isActive) return;
 
       setSession(nextSession);
@@ -121,7 +123,7 @@ export function CustomerAuthProvider({ children }: { children: React.ReactNode }
         return;
       }
 
-      await refreshProfile(nextSession);
+      void refreshProfile(nextSession);
       setIsLoading(false);
     });
 

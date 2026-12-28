@@ -32,7 +32,6 @@ export function ProductGridSkeleton({ categoryName = "Collection" }: { categoryN
     <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 page-fade-in py-24 md:py-32">
       {/* Category Header */}
       <div className="max-w-2xl border-b border-[#D9C4B0] pb-6 md:pb-10 mb-8 md:mb-16 space-y-4">
-        <div className="h-3 w-20 skeleton-shimmer bg-[#D9C4B0]/50" />
         <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl tracking-tight text-[#541B1B]">
           {categoryName === "Collection" ? (
             <div className="h-10 sm:h-14 md:h-16 w-60 skeleton-shimmer bg-[#D9C4B0]/40" />

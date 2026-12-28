@@ -18,7 +18,7 @@ export async function GET() {
       .order("created_at", { ascending: false });
 
     if (error) {
-      return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+      return NextResponse.json({ success: false, error: "Unable to load orders." }, { status: 500 });
     }
 
     const orders = (data ?? []).map((o) => ({

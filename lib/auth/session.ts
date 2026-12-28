@@ -63,7 +63,7 @@ export async function decryptSession(token: string): Promise<Record<string, unkn
     if (!isValid) return null;
 
     const payload = JSON.parse(payloadStr) as Record<string, unknown>;
-    if (!payload || typeof payload !== "object") return null;
+    if (!payload || typeof payload !== "object" || payload.admin !== true) return null;
 
     // Strictly require a valid finite expiration timestamp in the future
     if (

@@ -13,17 +13,17 @@ const features = [
   {
     icon: Palette,
     title: "Unique & Limited",
-    description: "Crafted in small batches with distinctive stitches and colorways to ensure your piece is truly one of a kind.",
+    description: "We make small batches with different stitches and colours.",
   },
   {
     icon: ShieldCheck,
     title: "Thoughtful Materials",
-    description: "We hand-select soft natural cotton yarns, sustainable wood bases, and enduring artisan finishes.",
+    description: "We choose soft cotton yarn for our crochet pieces.",
   },
   {
     icon: Gift,
-    title: "Heirloom Packaging",
-    description: "Each creation arrives delicately wrapped with natural twine and an artisan handwritten note.",
+    title: "Gift Wrapping",
+    description: "We wrap each order with twine and include a handwritten note.",
   },
 ];
 
@@ -56,7 +56,7 @@ export default function WhyHandmade() {
           <div className="inline-flex items-center justify-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#B58A58]" />
             <span className="text-[10px] uppercase tracking-[0.24em] font-medium text-[#8B454B] font-sans">
-              Artisan Philosophy
+              Why Handmade
             </span>
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-light tracking-tight text-[#541B1B]">

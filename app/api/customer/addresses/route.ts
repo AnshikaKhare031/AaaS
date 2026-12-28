@@ -53,7 +53,7 @@ export async function GET() {
       .order("created_at", { ascending: false });
 
     if (error) {
-      return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+      return NextResponse.json({ success: false, error: "Unable to access saved addresses. Please try again." }, { status: 500 });
     }
 
     const formattedAddresses = (data || []).map(formatAddressRow);
@@ -99,7 +99,10 @@ export async function POST(request: Request) {
     const state = typeof rawState === "string" ? rawState.trim() : "";
     const pinCode = typeof rawPinCode === "string" ? rawPinCode.trim() : "";
     const country = typeof rawCountry === "string" && rawCountry.trim() ? rawCountry.trim() : "India";
-    const isDefault = Boolean(body.isDefault ?? body.is_default ?? false);
+    const isDefault = body.isDefault ?? body.is_default ?? false;
+    if (typeof isDefault !== "boolean") {
+      return NextResponse.json({ success: false, error: "Invalid default address selection." }, { status: 400 });
+    }
 
     const rawAddressLine1 = body.address_line1;
     const addressLine1 =
@@ -157,7 +160,7 @@ export async function POST(request: Request) {
       .single();
 
     if (error) {
-      return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+      return NextResponse.json({ success: false, error: "Unable to access saved addresses. Please try again." }, { status: 500 });
     }
 
     // Only clear previous default addresses after the replacement insert has succeeded
@@ -213,12 +216,10 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ success: false, error: "Address not found or unauthorized." }, { status: 404 });
     }
 
-    const isDefault =
-      body.isDefault !== undefined
-        ? Boolean(body.isDefault)
-        : body.is_default !== undefined
-        ? Boolean(body.is_default)
-        : undefined;
+    const isDefault = body.isDefault ?? body.is_default;
+    if (isDefault !== undefined && typeof isDefault !== "boolean") {
+      return NextResponse.json({ success: false, error: "Invalid default address selection." }, { status: 400 });
+    }
 
     const updatePayload: Record<string, unknown> = {
       updated_at: new Date().toISOString(),
@@ -297,7 +298,7 @@ export async function PATCH(request: Request) {
       .single();
 
     if (error) {
-      return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+      return NextResponse.json({ success: false, error: "Unable to access saved addresses. Please try again." }, { status: 500 });
     }
 
     // Only clear previous default addresses after the replacement update has succeeded
@@ -343,7 +344,7 @@ export async function DELETE(request: Request) {
       .eq("user_id", user.id);
 
     if (error) {
-      return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+      return NextResponse.json({ success: false, error: "Unable to access saved addresses. Please try again." }, { status: 500 });
     }
 
     return NextResponse.json({ success: true });

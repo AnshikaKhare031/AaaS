@@ -336,14 +336,14 @@ function ProfileContent() {
     <section className="pt-28 pb-16 md:pt-36 md:pb-24 bg-[#F8EEE2] min-h-screen text-[#3B241C]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-12 space-y-8">
         <div className="space-y-2">
-          <span className="text-[10px] uppercase tracking-[0.25em] font-medium text-[#B58A58] font-sans">Patron Dashboard</span>
+          <span className="text-[10px] uppercase tracking-[0.25em] font-medium text-[#B58A58] font-sans">Account Settings</span>
           <h1 className="font-serif text-4xl sm:text-5xl tracking-tight text-[#541B1B] font-light">
             {activeTab === "addresses" ? "Saved Addresses" : "Manage Your Account"}
           </h1>
           <p className="text-sm sm:text-base text-[#3B241C]/80 max-w-2xl font-sans font-light leading-relaxed">
             {activeTab === "addresses"
-              ? "Manage your delivery locations to simplify checkout."
-              : "Update your profile name, personal details, and atelier credentials."}
+              ? "Save and update your delivery addresses."
+              : "Update your name and account details."}
           </p>
         </div>
 
@@ -357,7 +357,7 @@ function ProfileContent() {
           {/* Sidebar */}
           <div className="lg:col-span-1 bg-[#FFF9F2] border border-[#D9C4B0] rounded-2xl shadow-xs p-6 space-y-5">
             <div className="space-y-1">
-              <p className="text-[10px] uppercase tracking-[0.2em] font-medium text-[#8B454B] font-sans">Patron Account</p>
+              <p className="text-[10px] uppercase tracking-[0.2em] font-medium text-[#8B454B] font-sans">My Account</p>
               <h2 className="font-serif text-2xl text-[#541B1B] truncate font-normal">{displayName}</h2>
               <p className="text-xs text-[#3B241C]/70 truncate font-sans">{email}</p>
             </div>
@@ -411,7 +411,7 @@ function ProfileContent() {
                 <form onSubmit={handleNameSave} className="bg-[#FFF9F2] border border-[#D9C4B0] rounded-2xl shadow-xs p-6 md:p-8 space-y-5">
                   <div className="space-y-1 border-b border-[#D9C4B0] pb-3">
                     <h3 className="font-serif text-2xl text-[#541B1B] font-normal">Update Name</h3>
-                    <p className="text-xs text-[#3B241C]/70 font-sans">Keep your patron name current on your account and order receipts.</p>
+                    <p className="text-xs text-[#3B241C]/70 font-sans">This name appears on your account and receipts.</p>
                   </div>
 
                   <div className="space-y-1.5 font-sans">
@@ -445,7 +445,7 @@ function ProfileContent() {
                 <form onSubmit={handlePasswordUpdate} className="bg-[#FFF9F2] border border-[#D9C4B0] rounded-2xl shadow-xs p-6 md:p-8 space-y-5">
                   <div className="space-y-1 border-b border-[#D9C4B0] pb-3">
                     <h3 className="font-serif text-2xl text-[#541B1B] font-normal">Change Password</h3>
-                    <p className="text-xs text-[#3B241C]/70 font-sans">Update credentials for your patron account.</p>
+                    <p className="text-xs text-[#3B241C]/70 font-sans">Change your password.</p>
                   </div>
 
                   <div className="grid md:grid-cols-2 gap-4 font-sans">

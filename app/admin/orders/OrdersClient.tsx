@@ -1,5 +1,6 @@
 "use client";
 
+import { previousStage, stages } from "@/lib/orders/fulfillment";
 import React, { useState } from "react";
 import Image from "next/image";
 import { Order } from "@/types/order";
@@ -178,9 +179,9 @@ export default function OrdersClient({ initialOrders, errorMsg }: OrdersClientPr
       {/* Page Header */}
       <div className="border-b border-[#D9C4B0] pb-6">
         <span className="text-[10px] uppercase tracking-[0.25em] text-[#B58A58] font-medium font-sans">Fulfillment & Orders</span>
-        <h1 className="font-serif text-3xl md:text-4xl text-[#541B1B] mt-1">Patron Orders</h1>
+        <h1 className="font-serif text-3xl md:text-4xl text-[#541B1B] mt-1">Customer Orders</h1>
         <p className="text-xs font-sans text-[#3B241C]/80 font-light mt-1">
-          Review customer acquisitions, verify Razorpay settlements, and update shipment dispatch status.
+          Review orders, check payment details and update delivery status.
         </p>
       </div>
 
@@ -192,7 +193,7 @@ export default function OrdersClient({ initialOrders, errorMsg }: OrdersClientPr
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8B454B]/60" size={16} />
             <input
               type="text"
-              placeholder="Search by order #, patron name, email, phone..."
+              placeholder="Search by order #, customer name, email, phone..."
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               className="w-full pl-9 pr-4 py-2 border border-[#D9C4B0] bg-[#F8EEE2]/60 text-xs text-[#3B241C] focus:outline-none focus:border-[#541B1B] focus:bg-[#FFF9F2] placeholder-[#3B241C]/50 transition-colors rounded-lg"
@@ -245,7 +246,7 @@ export default function OrdersClient({ initialOrders, errorMsg }: OrdersClientPr
           </div>
           <h3 className="font-serif text-2xl text-[#541B1B]">No customer orders yet</h3>
           <p className="text-[#3B241C]/80 text-xs font-sans font-light mt-2 leading-relaxed">
-            As soon as patrons acquire pieces from the atelier, their orders will appear here.
+            New orders will appear here.
           </p>
         </div>
       ) : filteredOrders.length === 0 ? (
@@ -290,7 +291,7 @@ export default function OrdersClient({ initialOrders, errorMsg }: OrdersClientPr
 
                     {/* Customer */}
                     <div className="flex flex-col space-y-0.5">
-                      <span className="text-[9px] text-[#8B454B] font-medium font-sans uppercase tracking-[0.15em]">Patron</span>
+                      <span className="text-[9px] text-[#8B454B] font-medium font-sans uppercase tracking-[0.15em]">Customer</span>
                       <span className="text-xs font-medium text-[#541B1B] line-clamp-1">{order.customer_name}</span>
                     </div>
 
@@ -346,7 +347,7 @@ export default function OrdersClient({ initialOrders, errorMsg }: OrdersClientPr
                           <div className="bg-[#FFF9F2] p-5 border border-[#D9C4B0] rounded-xl space-y-4">
                             <h4 className="font-serif text-sm font-semibold text-[#541B1B] border-b border-[#D9C4B0] pb-2.5 flex items-center gap-2">
                               <MapPin size={14} className="text-[#B58A58]" />
-                              Patron & Destination
+                              Customer and Delivery Details
                             </h4>
                             <div className="space-y-3 text-xs text-[#3B241C] font-sans">
                               {/* Contact Details */}
@@ -412,15 +413,17 @@ export default function OrdersClient({ initialOrders, errorMsg }: OrdersClientPr
                                 <label className="font-medium text-[#8B454B] uppercase tracking-[0.15em] text-[9px]">Update Fulfillment State</label>
                                 <div className="relative">
                                   <select
-                                    disabled={isUpdating}
+                                    disabled={isUpdating || order.order_status === "delivered"}
                                     value={order.order_status}
                                     onChange={(e) => handleStatusChange(order.id, e.target.value)}
                                     className="w-full px-3 py-2 border border-[#D9C4B0] text-xs font-medium text-[#3B241C] focus:outline-none focus:border-[#541B1B] bg-[#FFF9F2] rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                                   >
-                                    <option value="pending">Pending</option>
-                                    <option value="processing">Processing</option>
-                                    <option value="shipped">Shipped</option>
-                                    <option value="delivered">Delivered</option>
+                                    {stages.map(stage => (
+                                      <option key={stage} value={stage}
+                                        disabled={stage !== order.order_status && previousStage(stage) !== order.order_status}>
+                                        {stage[0].toUpperCase() + stage.slice(1)}
+                                      </option>
+                                    ))}
                                   </select>
                                   {isUpdating && (
                                     <div className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -431,8 +434,8 @@ export default function OrdersClient({ initialOrders, errorMsg }: OrdersClientPr
                               </div>
 
                               <div className="p-3 bg-[#EBCDB8]/30 border border-[#D9C4B0] rounded-lg text-[10px] text-[#3B241C]/80 leading-relaxed">
-                                <strong className="font-medium block uppercase tracking-[0.15em] text-[8px] text-[#541B1B] mb-0.5">Atelier Workflow</strong>
-                                Status transitions notify patron tracking: Processing → Shipped → Delivered.
+                                <strong className="font-medium block uppercase tracking-[0.15em] text-[8px] text-[#541B1B] mb-0.5">Order Status</strong>
+                                Customers can track each step from processing to delivery.
                               </div>
                             </div>
                           </div>
@@ -450,7 +453,7 @@ export default function OrdersClient({ initialOrders, errorMsg }: OrdersClientPr
                             <table className="w-full text-left border-collapse text-xs">
                               <thead>
                                 <tr className="bg-[#F8EEE2] border-b border-[#D9C4B0] text-[9px] uppercase tracking-[0.15em] text-[#8B454B] font-medium font-sans">
-                                  <th className="py-3 px-4">Creation Details</th>
+                                  <th className="py-3 px-4">Product Details</th>
                                   <th className="py-3 px-4 text-center">Quantity</th>
                                   <th className="py-3 px-4 text-right">Unit Price</th>
                                   <th className="py-3 px-4 text-right">Subtotal</th>

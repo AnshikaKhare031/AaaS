@@ -28,7 +28,7 @@ export default function TrafficSources({ sources }: TrafficSourcesProps) {
       <div>
         <div className="flex justify-between items-center border-b border-[#D9C4B0] pb-4 mb-4">
           <div>
-            <h3 className="font-serif text-lg font-semibold text-[#541B1B]">Acquisition Channels</h3>
+            <h3 className="font-serif text-lg font-semibold text-[#541B1B]">Traffic Sources</h3>
             <p className="text-xs text-[#8B454B] font-sans mt-0.5">Top referrer sites and avenues</p>
           </div>
           {!sources && (

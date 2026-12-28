@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
     const trimmedOrderNumber = orderNumber.trim();
     const trimmedEmail = email.trim();
 
-    if (trimmedOrderNumber === "" || trimmedEmail === "") {
+    if (!trimmedOrderNumber || trimmedOrderNumber.length > 100 || !trimmedEmail || trimmedEmail.length > 254) {
       return NextResponse.json(
         { success: false, error: "Order not found." },
         { status: 404 }
@@ -84,10 +84,10 @@ export async function POST(req: NextRequest) {
       .maybeSingle();
 
     if (error) {
-      console.error("Database error during order tracking:", error);
+      console.error("Order tracking query failed", error.code);
       return NextResponse.json(
-        { success: false, error: "Order not found." },
-        { status: 404 }
+        { success: false, error: "Order tracking is temporarily unavailable." },
+        { status: 503 }
       );
     }
 
@@ -132,11 +132,10 @@ export async function POST(req: NextRequest) {
       order: mappedOrder,
     });
 
-  } catch (err: unknown) {
-    console.error("Tracking API error:", err);
+  } catch {
     return NextResponse.json(
-      { success: false, error: "Order not found." },
-      { status: 404 }
+      { success: false, error: "Order tracking is temporarily unavailable." },
+      { status: 503 }
     );
   }
 }

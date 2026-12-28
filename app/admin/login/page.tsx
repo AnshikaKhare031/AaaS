@@ -1,5 +1,6 @@
 "use client";
 
+import BrandLogo from "@/components/BrandLogo";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/admin/Toast";
@@ -51,10 +52,10 @@ export default function AdminLoginPage() {
       <div className="text-center space-y-2 mb-8">
         <span className="text-[10px] uppercase tracking-[0.25em] font-medium text-[#B58A58] font-sans">Restricted Access</span>
         <h1 className="font-serif text-3xl font-light tracking-wide text-[#541B1B]">
-          AaaS <span className="text-[#8B454B] font-light italic font-sans text-sm">Atelier Admin</span>
+          <BrandLogo square priority /> <span className="sr-only">Admin</span>
         </h1>
         <p className="text-xs font-sans text-[#3B241C]/80 font-light leading-relaxed">
-          Please enter your atelier administrator passphrase to continue.
+          Enter your admin password to continue.
         </p>
       </div>
 
@@ -90,7 +91,7 @@ export default function AdminLoginPage() {
               <span>Verifying Access...</span>
             </>
           ) : (
-            <span>Log In to Atelier</span>
+            <span>Sign In</span>
           )}
         </button>
       </form>
@@ -101,7 +102,7 @@ export default function AdminLoginPage() {
           className="inline-flex items-center gap-2 text-[11px] font-medium text-[#8B454B] hover:text-[#541B1B] uppercase tracking-[0.2em] transition-colors font-sans"
         >
           <ArrowLeft size={13} />
-          <span>Return to Boutique</span>
+          <span>Back to Shop</span>
         </Link>
       </div>
     </div>

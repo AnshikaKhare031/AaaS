@@ -96,7 +96,7 @@ export default function ProductPurchaseSection({ product }: ProductPurchaseSecti
         className="w-full group flex items-center justify-center gap-2.5 py-3.5 md:py-4 rounded-full border border-[#541B1B] text-[#541B1B] hover:bg-[#541B1B] hover:text-[#FFF9F2] font-medium uppercase tracking-[0.16em] text-xs transition-all duration-300 shadow-none cursor-pointer text-center bg-transparent active:translate-y-0"
       >
         <MessageCircle size={15} className="text-[#8B454B] group-hover:text-[#FFF9F2] transition-colors" />
-        <span>Ask Artisan on WhatsApp</span>
+        <span>Ask us on WhatsApp</span>
       </a>
     </div>
   );

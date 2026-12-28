@@ -27,7 +27,7 @@ export default function DashboardClient({ products }: DashboardClientProps) {
   const stats = [
     {
       id: "all",
-      title: "Total Creations",
+      title: "Total Products",
       value: totalProducts,
       icon: Box,
     },
@@ -56,10 +56,10 @@ export default function DashboardClient({ products }: DashboardClientProps) {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#D9C4B0] pb-6">
         <div>
-          <span className="text-[10px] uppercase tracking-[0.25em] font-medium text-[#B58A58] font-sans">Atelier Overview</span>
+          <span className="text-[10px] uppercase tracking-[0.25em] font-medium text-[#B58A58] font-sans">Store Overview</span>
           <h1 className="font-serif text-3xl sm:text-4xl font-light tracking-wide text-[#541B1B]">Dashboard</h1>
           <p className="text-xs font-sans text-[#3B241C]/80 font-light mt-1">
-            Overview of your AaaS handmade crochet collection, stock levels, and atelier catalog.
+            Manage your products and review store activity.
           </p>
         </div>
         <div className="flex items-center gap-3 font-sans">
@@ -75,7 +75,7 @@ export default function DashboardClient({ products }: DashboardClientProps) {
             className="flex items-center gap-2 bg-[#541B1B] hover:bg-[#722F37] text-[#FFF9F2] text-xs font-medium uppercase tracking-[0.2em] px-6 py-3 rounded-full shadow-xs hover:shadow-md transition-all cursor-pointer"
           >
             <Plus size={15} />
-            <span>Add Creation</span>
+            <span>Add Product</span>
           </Link>
         </div>
       </div>
@@ -121,11 +121,11 @@ export default function DashboardClient({ products }: DashboardClientProps) {
           <div>
             <h2 className="font-serif text-xl font-normal text-[#541B1B]">
               {selectedCategory === "all"
-                ? "Recent Creations"
-                : `Recent Creations: ${getCanonicalCategoryName(selectedCategory) || selectedCategory}`}
+                ? "Recent Products"
+                : `Recent Products: ${getCanonicalCategoryName(selectedCategory) || selectedCategory}`}
             </h2>
             <p className="text-xs text-[#3B241C]/70 font-sans mt-0.5">
-              Showing {filteredProducts.length} of {totalProducts} {totalProducts === 1 ? "creation" : "creations"}
+              Showing {filteredProducts.length} of {totalProducts} {totalProducts === 1 ? "product" : "products"}
             </p>
           </div>
           <Link
@@ -138,7 +138,7 @@ export default function DashboardClient({ products }: DashboardClientProps) {
 
         {filteredProducts.length === 0 ? (
           <div className="p-12 text-center text-[#3B241C]/70 font-light text-xs font-sans">
-            No creations found in this category.
+            No products found in this category.
           </div>
         ) : (
           <>
@@ -160,7 +160,7 @@ export default function DashboardClient({ products }: DashboardClientProps) {
                         <div className="relative w-11 h-11 rounded-lg overflow-hidden border border-[#D9C4B0] bg-[#FFF9F2] shrink-0">
                           <Image
                             src={product.image_url}
-                            alt={product.name || product.title || "Product creation"}
+                            alt={product.name || product.title || "Product"}
                             fill
                             className="object-cover"
                             sizes="44px"
@@ -193,7 +193,7 @@ export default function DashboardClient({ products }: DashboardClientProps) {
                   <div className="relative w-14 h-14 rounded-lg overflow-hidden border border-[#D9C4B0] bg-[#FFF9F2] shrink-0">
                     <Image
                       src={product.image_url}
-                      alt={product.name || product.title || "Product creation"}
+                      alt={product.name || product.title || "Product"}
                       fill
                       className="object-cover"
                       sizes="56px"

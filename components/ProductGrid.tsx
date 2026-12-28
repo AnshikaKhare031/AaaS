@@ -15,9 +15,9 @@ export default function ProductGrid({ products }: ProductGridProps) {
           <Sparkles size={20} />
         </div>
         <div className="space-y-1">
-          <h3 className="font-serif text-2xl text-[#541B1B]">Collection Currently In The Atelier</h3>
+          <h3 className="font-serif text-2xl text-[#541B1B]">More coming soon</h3>
           <p className="text-xs text-[#8B454B] font-light leading-relaxed">
-            Our artisan is currently crafting new pieces for this collection. Please check back shortly.
+            We’re making new pieces for this collection. Check back soon.
           </p>
         </div>
       </div>

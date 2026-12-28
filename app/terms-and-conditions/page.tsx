@@ -6,13 +6,13 @@ import { contactConfig } from "@/lib/contact";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Terms and Conditions | AaaS Atelier",
-  description: "Read our website terms of use, payment rules, and handcrafted product policies at AaaS Atelier.",
+  title: "Terms and Conditions",
+  description: "Read our website terms of use, payment rules, and handcrafted product policies at AasCreation.",
   alternates: {
     canonical: getCanonicalUrl("/terms-and-conditions"),
   },
   openGraph: {
-    title: "Terms and Conditions | AaaS Atelier",
+    title: "Terms and Conditions | AasCreation",
     description: "Understand our guidelines, checkout policies, and information regarding handcrafted variances.",
   },
 };
@@ -34,7 +34,7 @@ export default function TermsAndConditionsPage() {
       <div className="space-y-6 font-sans text-sm md:text-base leading-relaxed text-[#3B241C]/85">
         
         <p>
-          Welcome to AaaS. These Terms and Conditions govern your use of our website and the acquisition of any handcrafted crochet creations and artisan lifestyle pieces from our catalog. By browsing or making a purchase, you agree to comply with these terms.
+          Welcome to AasCreation. These Terms and Conditions govern your use of our website and the products you buy from us. By browsing or making a purchase, you agree to comply with these terms.
         </p>
 
         {/* Section 1 */}
@@ -43,7 +43,7 @@ export default function TermsAndConditionsPage() {
             1. Handcrafted Product Variations
           </h3>
           <p>
-            All products listed in our store are hand-knitted, crocheted, or hand-assembled by our skilled artisans. 
+            We knit, crochet or assemble every product by hand.
           </p>
           <p className="mt-2 font-medium text-[#541B1B]">
             Due to this handcrafted production process, there may be minor variations in stitch tension, yarn hues, textures, or sizes compared to the product photos shown on our website. These variations are not defects; they are the natural hallmark of handmade craftsmanship and ensure that every item you purchase is a unique piece of art.
@@ -79,7 +79,7 @@ export default function TermsAndConditionsPage() {
             4. Intellectual Property
           </h3>
           <p>
-            All content, brand logos, product names, text, graphics, and original designs featured on this website are the sole property of AaaS. You may not reproduce, copy, redistribute, or use any product designs or art layouts for commercial purposes without our express written permission.
+            All content, brand logos, product names, text, graphics, and original designs featured on this website are the sole property of AasCreation. You may not reproduce, copy, redistribute, or use any product designs or art layouts for commercial purposes without our express written permission.
           </p>
         </div>
 
@@ -89,7 +89,7 @@ export default function TermsAndConditionsPage() {
             5. Limitation of Liability
           </h3>
           <p>
-            AaaS shall not be liable for any indirect, incidental, or consequential damages resulting from the use of our products or the inability to access our services. Our maximum liability to you for any verified claims or order issues is strictly limited to the amount paid by you for the specific purchase.
+            AasCreation shall not be liable for any indirect, incidental, or consequential damages resulting from the use of our products or the inability to access our services. Our maximum liability to you for any verified claims or order issues is strictly limited to the amount paid by you for the specific purchase.
           </p>
         </div>
 
@@ -102,8 +102,8 @@ export default function TermsAndConditionsPage() {
             If you need clarification regarding any part of these Terms and Conditions, please contact us:
           </p>
           <div className="bg-[#F8EEE2] p-4 rounded-xl border border-[#D9C4B0] mt-2 space-y-1 font-sans text-sm">
-            <p><strong>Email:</strong> <a href={`mailto:${contactConfig.supportEmail}`} className="underline text-[#541B1B] hover:text-[#722F37]">{contactConfig.supportEmail}</a></p>
-            <p><strong>Address:</strong> AaaS Atelier, India</p>
+            <p><strong>Contact:</strong> <a href={contactConfig.isEmailConfigured ? `mailto:${contactConfig.supportEmail}` : "/contact"} className="underline text-[#541B1B] hover:text-[#722F37]">{contactConfig.supportEmail || "Get in touch"}</a></p>
+            <p><strong>Address:</strong> AasCreation, India</p>
           </div>
         </div>
 

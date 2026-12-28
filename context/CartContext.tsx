@@ -1,11 +1,26 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { isSafeImageUrl, isValidUuid } from "@/lib/utils/validation";
 import { Product } from "@/types/product";
 
 export interface CartItem {
   product: Product;
   quantity: number;
+}
+
+function readCart(raw: string | null): CartItem[] {
+  if (!raw) return [];
+  const items: unknown = JSON.parse(raw);
+  if (!Array.isArray(items)) return [];
+  return items.filter(item => {
+    const { product, quantity } = item ?? {};
+    return isValidUuid(product?.id) && isSafeImageUrl(product.image_url) &&
+    typeof (product.name || product.title) === "string" &&
+    typeof product.category === "string" &&
+    Number.isFinite(product.price) && product.price > 0 &&
+    Number.isInteger(quantity) && quantity > 0 && quantity <= 99;
+  });
 }
 
 interface CartContextType {
@@ -14,6 +29,7 @@ interface CartContextType {
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
+  refreshProducts: (snapshot: CartItem[], updated: CartItem[]) => void;
   cartCount: number;
   cartSubtotal: number;
   isLoaded: boolean;
@@ -25,50 +41,41 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Load cart from localStorage on mount (supports aaas_cart with fallback to legacy craftyminds_cart)
+  // Storage may be blocked or full. Keep the in-memory cart usable in either case.
+  const saved = React.useRef<string | null>(null);
   useEffect(() => {
-    const savedCart = localStorage.getItem("aaas_cart") || localStorage.getItem("craftyminds_cart");
-    if (savedCart) {
+    function restore(allowLegacy: boolean) {
       try {
-        setCart(JSON.parse(savedCart));
-      } catch (e) {
-        console.error("Failed to parse cart from localStorage", e);
+        saved.current = localStorage.getItem("aaas_cart");
+        const legacy = allowLegacy && saved.current === null ? localStorage.getItem("craftyminds_cart") : null;
+        setCart(readCart(saved.current ?? legacy));
+      } catch {
+        // Ignore corrupted data and keep any current session items.
       }
     }
+    restore(true);
     setIsLoaded(true);
+    function sync(event: StorageEvent) {
+      if (event.key === "aaas_cart" || event.key === null) restore(false);
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
   }, []);
 
-  // Save cart to localStorage whenever it changes, but only after it has been loaded
   useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem("aaas_cart", JSON.stringify(cart));
+    if (!isLoaded) return;
+    const next = JSON.stringify(cart);
+    if (next === saved.current) return;
+    try {
+      localStorage.setItem("aaas_cart", next);
+      saved.current = next;
+    } catch {
+      // Session-only cart.
     }
   }, [cart, isLoaded]);
 
-  // Listen for storage events to sync cart across tabs
-  useEffect(() => {
-    const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === "aaas_cart" || e.key === "craftyminds_cart") {
-        if (e.newValue) {
-          try {
-            setCart(JSON.parse(e.newValue));
-          } catch (err) {
-            console.error("Failed to parse cart from storage event", err);
-          }
-        } else {
-          setCart([]);
-        }
-      }
-    };
-
-    window.addEventListener("storage", handleStorageChange);
-    return () => {
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
-
-
   const addToCart = (product: Product, quantity = 1) => {
+    if (!Number.isInteger(quantity) || quantity < 1) return;
     setCart((prevCart) => {
       const existingItemIndex = prevCart.findIndex(
         (item) => item.product.id === product.id
@@ -78,7 +85,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         const newCart = [...prevCart];
         const newQty = Math.min(newCart[existingItemIndex].quantity + quantity, 99);
         newCart[existingItemIndex] = {
-          ...newCart[existingItemIndex],
+          product,
           quantity: newQty
         };
         return newCart;
@@ -93,7 +100,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateQuantity = (productId: string, quantity: number) => {
-    if (quantity < 1) return;
+    if (!Number.isInteger(quantity) || quantity < 1) return;
     const cleanQty = Math.min(quantity, 99);
     setCart((prevCart) =>
       prevCart.map((item) =>
@@ -120,6 +127,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         removeFromCart,
         updateQuantity,
         clearCart,
+        refreshProducts: (snapshot, updated) => setCart(current => current === snapshot ? updated : current),
         cartCount,
         cartSubtotal,
         isLoaded,

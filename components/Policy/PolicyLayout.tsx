@@ -13,7 +13,7 @@ export default function PolicyLayout({ title, lastUpdated, children }: PolicyLay
         
         {/* Page Hero */}
         <div className="text-center bg-[#FFF9F2] border border-[#D9C4B0] rounded-2xl p-8 md:p-12 shadow-xs space-y-3">
-          <span className="text-[10px] uppercase tracking-[0.25em] text-[#B58A58] font-medium font-sans">✦ Atelier Policies ✦</span>
+          <span className="text-[10px] uppercase tracking-[0.25em] text-[#B58A58] font-medium font-sans">✦ Store Policies ✦</span>
           <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-light tracking-tight text-[#541B1B]">{title}</h1>
           <p className="text-[#8B454B] text-xs font-light font-sans">Last Updated: {lastUpdated}</p>
         </div>

@@ -19,7 +19,7 @@ export default function TopCustomers({ customers }: TopCustomersProps) {
       <div>
         <div className="flex justify-between items-center border-b border-[#D9C4B0] pb-4 mb-4">
           <div>
-            <h3 className="font-serif text-lg font-semibold text-[#541B1B]">Devoted Patrons</h3>
+            <h3 className="font-serif text-lg font-semibold text-[#541B1B]">Top Customers</h3>
             <p className="text-xs text-[#8B454B] font-sans mt-0.5">Top 5 clients ranked by total spend</p>
           </div>
         </div>
@@ -27,7 +27,7 @@ export default function TopCustomers({ customers }: TopCustomersProps) {
         <div className="divide-y divide-[#D9C4B0]/50 pr-1">
           {customers.length === 0 ? (
             <div className="py-8 text-center text-[#8B454B] font-sans text-xs font-light">
-              No patron orders registered yet.
+              No orders yet.
             </div>
           ) : (
             customers.map((item, index) => (

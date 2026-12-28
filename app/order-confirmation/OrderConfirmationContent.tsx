@@ -64,7 +64,7 @@ export default function OrderConfirmationContent({ orderNumber }: OrderConfirmat
 
     const fetchOrderDetails = async () => {
       try {
-        const response = await fetch(`/api/customer/orders/detail?order=${orderNumber}`);
+        const response = await fetch(`/api/customer/orders/detail?order=${encodeURIComponent(orderNumber)}`);
         const data = await response.json();
 
         if (!response.ok || !data.success) {
@@ -205,7 +205,7 @@ export default function OrderConfirmationContent({ orderNumber }: OrderConfirmat
               transition={{ delay: 0.2, duration: 0.4 }}
               className="text-[#3B241C] text-sm sm:text-base max-w-lg mx-auto font-light leading-relaxed opacity-85"
             >
-              Thank you for choosing AaaS Handmade Crochet. Your piece is being thoughtfully prepared by our atelier.
+              Thank you for choosing AasCreation. We’re preparing your order.
             </motion.p>
           </div>
 
@@ -238,7 +238,7 @@ export default function OrderConfirmationContent({ orderNumber }: OrderConfirmat
           <div className="space-y-0.5 font-sans">
             <p className="text-[10px] font-medium uppercase tracking-[0.15em] text-[#8B454B]">Dispatch Notification</p>
             <p className="text-xs sm:text-sm text-[#3B241C] leading-relaxed font-light">
-              A detailed confirmation note and receipt have been dispatched to <strong>{order.email}</strong>.
+              Your order details are available in <Link className="underline" href="/my-orders">My Orders</Link>.
             </p>
           </div>
         </motion.div>
@@ -427,7 +427,7 @@ export default function OrderConfirmationContent({ orderNumber }: OrderConfirmat
           <div className="space-y-1">
             <h4 className="font-serif text-2xl text-[#541B1B] font-normal">Questions About Your Order?</h4>
             <p className="text-xs sm:text-sm text-[#8B454B] font-light">
-              Our atelier is always on hand to assist you. Reach out via email, WhatsApp, or track status anytime.
+              Need help? Email us, message us on WhatsApp or track your order online.
             </p>
           </div>
 
@@ -436,7 +436,7 @@ export default function OrderConfirmationContent({ orderNumber }: OrderConfirmat
               href="/contact"
               className="w-full sm:w-auto px-7 py-3.5 bg-[#FFF9F2] border border-[#D9C4B0] hover:bg-[#F8EEE2] text-[#541B1B] text-xs uppercase tracking-[0.2em] font-medium rounded-full transition-all text-center cursor-pointer"
             >
-              Contact Atelier
+              Contact Us
             </Link>
             <Link
               href="/track-order"

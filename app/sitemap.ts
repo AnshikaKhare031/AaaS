@@ -1,5 +1,5 @@
 import { MetadataRoute } from "next";
-import { getProductsServer } from "@/lib/supabase/products-server";
+import { getActiveProductsServer } from "@/lib/supabase/products-server";
 import { siteConfig } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -11,55 +11,47 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticUrls: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}`,
-      lastModified: new Date(),
       changeFrequency: "daily",
       priority: 1.0,
     },
+    { url: `${baseUrl}/contact`, changeFrequency: "monthly", priority: 0.5 },
     {
       url: `${baseUrl}/products`,
-      lastModified: new Date(),
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
       url: `${baseUrl}/category/handbags`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
       url: `${baseUrl}/category/keychains`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
       url: `${baseUrl}/category/accessories`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
       url: `${baseUrl}/privacy-policy`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.3,
     },
     {
       url: `${baseUrl}/refund-policy`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.3,
     },
     {
       url: `${baseUrl}/shipping-policy`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.3,
     },
     {
       url: `${baseUrl}/terms-and-conditions`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.3,
     },
@@ -67,7 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // 2. Fetch active catalog products from Supabase to register dynamic product detail pages
   try {
-    const products = await getProductsServer();
+    const products = await getActiveProductsServer();
     
     const productUrls: MetadataRoute.Sitemap = products
       .filter((p) => p.is_active !== false)
@@ -75,7 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         const dateString = product.updated_at || product.created_at || null;
         return {
           url: `${baseUrl}/product/${product.id}`,
-          lastModified: dateString ? new Date(dateString) : new Date(),
+          lastModified: dateString && Number.isFinite(Date.parse(dateString)) ? new Date(dateString) : undefined,
           changeFrequency: "weekly",
           priority: 0.7,
         };

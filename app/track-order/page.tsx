@@ -28,6 +28,7 @@ export default function TrackOrderPage() {
   // Form submission handler
   const handleTrackSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     if (orderNumber.trim() === "" || email.trim() === "") {
       setErrorMsg("Please enter both Order Number and Email Address.");
       return;
@@ -51,13 +52,16 @@ export default function TrackOrderPage() {
       const data = await res.json();
 
       if (!res.ok || !data.success) {
-        throw new Error(data.error || "Order not found.");
+        setOrder(null);
+        if (res.status === 401) setErrorMsg("Please sign in again to track your order.");
+        else if (res.status === 404) setErrorMsg("We couldn't find an order matching those details. Please check and try again.");
+        else setErrorMsg("Order tracking is temporarily unavailable. Please try again later.");
+        return;
       }
 
       setOrder(data.order);
-    } catch (err) {
-      console.error("Tracking lookup error:", err);
-      setErrorMsg("We couldn't find an order matching those details. Please check and try again.");
+    } catch {
+      setErrorMsg("Unable to reach order tracking. Check your connection and try again.");
       setOrder(null);
     } finally {
       setLoading(false);
@@ -139,17 +143,17 @@ export default function TrackOrderPage() {
             <AlertCircle size={30} />
           </div>
           <div className="space-y-2">
-            <span className="text-[10px] uppercase tracking-[0.25em] font-medium text-[#B58A58] font-sans">Patron Authentication</span>
+            <span className="text-[10px] uppercase tracking-[0.25em] font-medium text-[#B58A58] font-sans">Account Access</span>
             <h2 className="font-serif text-3xl text-[#541B1B] font-light">Sign In Required</h2>
             <p className="text-[#3B241C]/80 text-xs font-sans font-light leading-relaxed">
-              Please sign into your patron account to view and follow the progress of your order.
+              Sign in to track your order.
             </p>
           </div>
           <Link
             href="/login?next=/track-order"
             className="inline-flex items-center justify-center gap-2 w-full py-3.5 bg-[#541B1B] hover:bg-[#722F37] text-[#FFF9F2] font-medium uppercase tracking-[0.2em] rounded-full text-xs transition-all shadow-xs hover:shadow-md cursor-pointer"
           >
-            Sign In to Atelier Account
+            Sign In
           </Link>
         </div>
       </div>
@@ -252,7 +256,7 @@ export default function TrackOrderPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 divide-y md:divide-y-0 md:divide-x divide-[#D9C4B0]">
                 {/* Customer block */}
                 <div className="space-y-3 font-sans">
-                  <h4 className="font-serif text-lg font-normal text-[#541B1B]">Patron Information</h4>
+                  <h4 className="font-serif text-lg font-normal text-[#541B1B]">Customer Details</h4>
                   <div className="space-y-1.5 text-xs text-[#3B241C]">
                     <p className="font-medium text-[#541B1B] text-sm">{order.customer_name}</p>
                     <p className="text-[#3B241C]/80">Email: {order.email}</p>
@@ -349,7 +353,7 @@ export default function TrackOrderPage() {
                   className="flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 bg-[#541B1B] hover:bg-[#722F37] text-[#FFF9F2] text-xs font-medium uppercase tracking-[0.2em] rounded-full shadow-xs hover:shadow-md transition-all"
                 >
                   <PhoneCall size={13} />
-                  <span>Contact Atelier</span>
+                  <span>Contact Us</span>
                 </Link>
               </div>
             </div>
@@ -358,7 +362,7 @@ export default function TrackOrderPage() {
           /* Search form interface */
           <div className="max-w-md mx-auto bg-[#FFF9F2] rounded-2xl border border-[#D9C4B0] p-6 md:p-8 shadow-xs space-y-6">
             <div className="text-center space-y-2">
-              <span className="text-[10px] uppercase tracking-[0.25em] font-medium text-[#B58A58] font-sans">Atelier Tracking</span>
+              <span className="text-[10px] uppercase tracking-[0.25em] font-medium text-[#B58A58] font-sans">Order Status</span>
               <h1 className="font-serif text-3xl sm:text-4xl font-light text-[#541B1B]">Track Your Order</h1>
               <p className="font-sans text-xs text-[#3B241C]/80 font-light leading-relaxed">
                 Enter your Order Number and registered Email Address to view real-time crafting status.
@@ -400,7 +404,7 @@ export default function TrackOrderPage() {
                   disabled={loading}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="e.g. patron@example.com"
+                  placeholder="e.g. name@example.com"
                   className="w-full px-4 py-3 rounded-xl border border-[#D9C4B0] bg-[#FFF9F2] text-sm text-[#3B241C] placeholder-[#3B241C]/40 focus:outline-none focus:border-[#541B1B] focus:ring-1 focus:ring-[#541B1B] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                 />
               </div>

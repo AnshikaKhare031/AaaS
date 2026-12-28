@@ -1,3 +1,4 @@
+import { previousStage } from "@/lib/orders/fulfillment";
 import { NextResponse } from "next/server";
 import { isAuthenticated } from "@/lib/utils/auth";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -27,12 +28,9 @@ export async function PUT(request: Request, { params }: RouteParams) {
     const { order_status } = parsed.data;
 
     // 2. Validate order status parameter
-    const allowedStatuses = ["pending", "processing", "shipped", "delivered"];
-    if (typeof order_status !== "string" || !allowedStatuses.includes(order_status)) {
-      return NextResponse.json(
-        { error: "Invalid status. Must be pending, processing, shipped, or delivered." },
-        { status: 400 }
-      );
+    const previous = typeof order_status === "string" && previousStage(order_status);
+    if (!previous) {
+      return NextResponse.json({ error: "Invalid fulfillment stage." }, { status: 400 });
     }
 
     const supabase = createServerSupabaseClient();
@@ -45,7 +43,8 @@ export async function PUT(request: Request, { params }: RouteParams) {
         updated_at: new Date().toISOString(),
       })
       .eq("id", id)
-      .select()
+      .eq("order_status", previous)
+      .select("id, order_status, updated_at")
       .maybeSingle();
 
     if (updateError) {
@@ -58,15 +57,14 @@ export async function PUT(request: Request, { params }: RouteParams) {
 
     if (!updatedOrder) {
       return NextResponse.json(
-        { error: "Order not found." },
-        { status: 404 }
+        { error: "Order changed or unavailable. Refresh and advance one stage at a time." },
+        { status: 409 }
       );
     }
 
     return NextResponse.json({ success: true, order: updatedOrder });
   } catch (err) {
     console.error(`PUT /api/admin/orders/${id} error:`, err);
-    const errorMessage = err instanceof Error ? err.message : "Failed to update order status";
-    return NextResponse.json({ error: errorMessage }, { status: 500 });
+    return NextResponse.json({ error: "Unable to update order status." }, { status: 500 });
   }
 }

@@ -34,9 +34,9 @@ export default function CTASection() {
       return;
     }
 
-    const subject = encodeURIComponent("Atelier Dispatch Newsletter Subscription");
+    const subject = encodeURIComponent("AasCreation newsletter signup");
     const body = encodeURIComponent(
-      `Hello AaaS Atelier,\n\nPlease add ${trimmed} to the Atelier Dispatch newsletter list.\n`
+      `Hello AasCreation,\n\nPlease add ${trimmed} to the AasCreation newsletter.\n`
     );
     window.location.href = `mailto:${contactConfig.supportEmail}?subject=${subject}&body=${body}`;
     setIsSubscribed(true);
@@ -51,10 +51,10 @@ export default function CTASection() {
       icon: WhatsAppIcon,
       title: "WhatsApp Direct",
       label: contactConfig.whatsAppDisplay,
-      description: "Chat directly with our artisan on WhatsApp for orders, questions, and sizing inquiries.",
-      href: getWhatsAppLink("Hi AaaS! I have a question about your crochet creations."),
+      description: "Chat with us on WhatsApp for orders, questions, and sizing inquiries.",
+      href: getWhatsAppLink("Hi AasCreation! I have a question about your crochet creations."),
       btnText: "Start Conversation",
-      ariaLabel: `Contact AaaS on WhatsApp at ${contactConfig.whatsAppDisplay}`,
+      ariaLabel: `Contact AasCreation on WhatsApp at ${contactConfig.whatsAppDisplay}`,
     },
     {
       icon: Instagram,
@@ -63,16 +63,16 @@ export default function CTASection() {
       description: "Discover new crochet drops, behind-the-scenes stitching, and studio glimpses.",
       href: contactConfig.instagramUrl,
       btnText: "Follow Journey",
-      ariaLabel: `Follow AaaS on Instagram at ${contactConfig.instagramHandle}`,
+      ariaLabel: `Follow AasCreation on Instagram at ${contactConfig.instagramHandle}`,
     },
     {
       icon: Mail,
       title: "Studio Mailbox",
       label: contactConfig.supportEmail,
       description: "Send inquiries for collections, corporate gifting, or detailed queries.",
-      href: `mailto:${contactConfig.supportEmail}?subject=AaaS%20Atelier%20Inquiry`,
+      href: `mailto:${contactConfig.supportEmail}?subject=AasCreation%20Inquiry`,
       btnText: "Send Email",
-      ariaLabel: `Send email to AaaS at ${contactConfig.supportEmail}`,
+      ariaLabel: `Send email to AasCreation at ${contactConfig.supportEmail}`,
     },
   ];
 
@@ -95,15 +95,15 @@ export default function CTASection() {
           <div className="max-w-2xl mx-auto text-center space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF9F2]/80 text-[10px] tracking-[0.24em] uppercase text-[#541B1B] font-medium font-sans">
               <span className="text-[#B58A58]">✦</span>
-              <span>Atelier Dispatch</span>
+              <span>Newsletter</span>
             </div>
             
             <h3 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#541B1B] font-light tracking-tight">
-              Stories from the Atelier
+              News from AasCreation
             </h3>
             
             <p className="text-sm sm:text-base text-[#3B241C] font-sans font-light leading-relaxed max-w-lg mx-auto opacity-90">
-              Subscribe to receive intimate updates on new one-of-a-kind crochet drops, seasonal yarn colorways, and artisan notes.
+              Get updates about new crochet pieces and colours.
             </p>
 
             <form onSubmit={handleSubscribe} className="pt-2 flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
@@ -144,7 +144,7 @@ export default function CTASection() {
           </div>
         </motion.div>
 
-        {/* Contact Atelier Heading */}
+        {/* Contact Us Heading */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -155,12 +155,12 @@ export default function CTASection() {
           <div className="inline-flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#B58A58]" />
             <span className="text-[10px] uppercase tracking-[0.24em] font-medium text-[#8B454B] font-sans">
-              Direct Atelier Contact
+              Contact Us
             </span>
           </div>
           
           <h2 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-light tracking-tight text-[#541B1B] leading-[1.12]">
-            CONNECT WITH OUR ATELIER
+            GET IN TOUCH
           </h2>
           
           <p className="text-[#3B241C] text-sm sm:text-base max-w-xl leading-relaxed font-sans font-light opacity-85">

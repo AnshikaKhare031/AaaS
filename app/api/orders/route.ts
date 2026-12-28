@@ -10,6 +10,7 @@ import {
   isValidIndianPhone,
   isValidPinCode,
   isValidUuid,
+  parseOrderItems,
   parseJsonObject,
 } from "@/lib/utils/validation";
 
@@ -131,33 +132,21 @@ export async function POST(req: NextRequest) {
     // 4. Trust only the product ID and quantity from the client. Price, title,
     // and every other product detail is re-fetched from the database so that
     // the amount actually charged can never be set by the request body.
-    const requestedItems = items.map((item: unknown) => {
-      const record = item && typeof item === "object" ? (item as { product?: { id?: unknown }; quantity?: unknown }) : {};
-      return {
-        productId: record.product?.id,
-        quantity: Number(record.quantity),
-      };
-    });
-
-    const hasInvalidItem = requestedItems.some(
-      ({ productId, quantity }) =>
-        !isValidUuid(productId) || !Number.isInteger(quantity) || quantity < 1 || quantity > 99
-    );
-
-    if (hasInvalidItem) {
+    const requestedItems = parseOrderItems(items);
+    if (!requestedItems) {
       return NextResponse.json(
         { success: false, error: "One or more items in the cart are invalid." },
         { status: 400 }
       );
     }
 
-    const catalogProducts = await getActiveProductsServer();
+    const catalogProducts = await getActiveProductsServer(requestedItems.map(item => item.productId));
     const productById = new Map(catalogProducts.map((product) => [product.id, product]));
 
     const verifiedItems: { product: (typeof catalogProducts)[number]; quantity: number }[] = [];
     for (const { productId, quantity } of requestedItems) {
-      const product = productById.get(productId as string);
-      if (!product || product.is_active === false) {
+      const product = productById.get(productId);
+      if (!product || product.is_active === false || !Number.isFinite(product.price) || product.price <= 0) {
         return NextResponse.json(
           { success: false, error: "One or more items in the cart are no longer available." },
           { status: 400 }

@@ -1,6 +1,7 @@
 import React, { Suspense } from "react";
 import { getActiveProductsServer } from "@/lib/supabase/products-server";
-import ProductGrid from "@/components/ProductGrid";
+import CatalogUnavailable from "@/components/CatalogUnavailable";
+import Catalog from "@/components/Catalog";
 import { ProductCardSkeleton } from "@/components/Skeletons";
 import { getCanonicalUrl, siteConfig } from "@/lib/seo";
 import { generateBreadcrumbSchema, serializeJsonLd } from "@/lib/schema";
@@ -9,16 +10,16 @@ import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "All Products | Handcrafted Creations",
-  description: "Browse the complete collection of handcrafted crochet handbags, delicate charm keychains, and artisan lifestyle accessories by AaaS.",
+  title: "All Products | Handmade Items",
+  description: "Shop handmade crochet bags, keychains and accessories from AasCreation.",
   alternates: {
     canonical: getCanonicalUrl("/products"),
   },
   openGraph: {
     type: "website",
     url: getCanonicalUrl("/products"),
-    title: "All Products | AaaS Atelier",
-    description: "Browse the complete collection of handcrafted crochet handbags, delicate charm keychains, and artisan lifestyle accessories by AaaS.",
+    title: "All Products | AasCreation",
+    description: "Shop handmade crochet bags, keychains and accessories from AasCreation.",
   },
 };
 
@@ -29,7 +30,7 @@ export default function ProductsPage() {
   ]);
 
   return (
-    <section className="pt-28 pb-16 md:pt-36 md:pb-28 min-h-screen bg-[#F8EEE2]">
+    <section className="pt-28 pb-16 md:pt-36 md:pb-28 min-h-screen bg-[#fffaf4]">
       {/* Breadcrumb JSON-LD Structured Data */}
       <script
         type="application/ld+json"
@@ -37,18 +38,12 @@ export default function ProductsPage() {
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
         {/* Header */}
-        <div className="max-w-2xl border-b border-[#D9C4B0] pb-6 md:pb-10 mb-10 md:mb-14 space-y-3 font-sans">
-          <div className="inline-flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#B58A58]" />
-            <span className="text-[10px] uppercase tracking-[0.24em] font-medium text-[#8B454B]">
-              Atelier Archive
-            </span>
-          </div>
+        <div className="max-w-2xl mb-7 space-y-3 font-sans">
           <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl tracking-tight text-[#541B1B] font-light">
-            All Handcrafted Creations
+            Shop all
           </h1>
           <p className="text-[#3B241C] font-light leading-relaxed text-sm sm:text-base opacity-85">
-            Every creation is patiently made by hand, one stitch and knot at a time. Browse our complete catalog of heirloom crochet bags, charm keychains, and artisan lifestyle accents.
+            Browse handmade bags, keychains and accessories.
           </p>
         </div>
 
@@ -70,6 +65,6 @@ export default function ProductsPage() {
 }
 
 async function ProductsContent() {
-  const products = await getActiveProductsServer();
-  return <ProductGrid products={products} />;
+  const products = await getActiveProductsServer().catch(() => null);
+  return products ? <Catalog products={products} showCategories /> : <CatalogUnavailable />;
 }

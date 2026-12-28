@@ -65,25 +65,53 @@
   --color-card: var(--card);
   --color-border-custom: var(--border);
 
-  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
-  --font-sans: var(--font-manrope), "Manrope", system-ui, sans-serif;
+  --font-serif: var(--font-display), "Fraunces", Georgia, serif;
+  --font-sans: var(--font-body), "DM Sans", system-ui, sans-serif;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-manrope), "Manrope", system-ui, sans-serif;
+  font-family: var(--font-body), "DM Sans", system-ui, sans-serif;
+  font-optical-sizing: auto;
+  font-kerning: normal;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 .font-serif {
-  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display), "Fraunces", Georgia, serif;
 }
 
 .font-sans {
-  font-family: var(--font-manrope), "Manrope", system-ui, sans-serif;
+  font-family: var(--font-body), "DM Sans", system-ui, sans-serif;
+}
+
+/* Keep small text legible and give display titles a tighter rhythm. */
+@layer base {
+  :root {
+    --font-weight-light: 400;
+  }
+
+  h1, h2 {
+    text-wrap: balance;
+    letter-spacing: -0.03em;
+  }
+
+  :where(input, select, textarea, button) {
+    font-family: inherit;
+  }
+}
+
+.font-serif:is(h1, h2).font-light {
+  font-weight: 410;
+}
+
+@media (max-width: 640px) {
+  :is(input, textarea, select):not([type="checkbox"], [type="radio"]) {
+    font-size: 1rem;
+  }
 }
 
 /* Custom scrollbar matching AAAS Warm Ivory & Burgundy luxury tone */

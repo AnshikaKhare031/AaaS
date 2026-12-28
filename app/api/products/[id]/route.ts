@@ -33,6 +33,7 @@ export async function PUT(request: Request, { params }: RouteParams) {
       price?: number;
       category?: string;
       image_url?: string;
+      is_active?: boolean;
     } = {};
 
     if (body.name !== undefined || body.title !== undefined) {
@@ -70,6 +71,13 @@ export async function PUT(request: Request, { params }: RouteParams) {
         );
       }
       sanitizedUpdate.category = canonical;
+    }
+
+    if (body.is_active !== undefined) {
+      if (typeof body.is_active !== "boolean") {
+        return NextResponse.json({ error: "Invalid visibility." }, { status: 400 });
+      }
+      sanitizedUpdate.is_active = body.is_active;
     }
 
     if (body.image_url !== undefined) {
@@ -110,7 +118,7 @@ export async function PUT(request: Request, { params }: RouteParams) {
     return NextResponse.json(updatedProduct);
   } catch (err) {
     console.error(`PUT /api/products/${id} error:`, err);
-    const errorMessage = err instanceof Error ? err.message : "Failed to update product";
+    const errorMessage = "Failed to update product";
     return NextResponse.json({ error: errorMessage }, { status: 500 });
   }
 }
@@ -157,7 +165,7 @@ export async function DELETE(request: Request, { params }: RouteParams) {
     return NextResponse.json({ success: true });
   } catch (err) {
     console.error(`DELETE /api/products/${id} error:`, err);
-    const errorMessage = err instanceof Error ? err.message : "Failed to delete product";
+    const errorMessage = "Failed to delete product";
     return NextResponse.json({ error: errorMessage }, { status: 500 });
   }
 }

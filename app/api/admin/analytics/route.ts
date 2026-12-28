@@ -104,7 +104,7 @@ export async function GET() {
         
         if (!productSales[prodId]) {
           productSales[prodId] = {
-            name: prod.name || prod.title || "Untitled Creation",
+            name: prod.name || prod.title || "Untitled Product",
             quantity: 0,
             revenue: 0,
             category: prod.category || ""
@@ -239,7 +239,7 @@ export async function GET() {
     // Initialize stats map with catalog products
     for (const p of products) {
       productStats[p.id] = {
-        name: p.name || p.title || "Untitled Creation",
+        name: p.name || p.title || "Untitled Product",
         orders: 0,
         revenue: 0,
         lastPurchased: null
@@ -254,7 +254,7 @@ export async function GET() {
         
         if (!productStats[prodId]) {
           productStats[prodId] = {
-            name: prod.name || prod.title || "Untitled Creation",
+            name: prod.name || prod.title || "Untitled Product",
             orders: 0,
             revenue: 0,
             lastPurchased: null

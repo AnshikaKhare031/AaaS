@@ -73,8 +73,8 @@ export async function ensureCustomerProfile(
   const adminClient = createServerSupabaseClient();
   const safeEmail = email ? email.trim() : null;
   const safeFullName =
-    fullName && fullName.trim().length > 0
-      ? fullName.trim()
+    typeof fullName === "string" && fullName.trim().length > 0
+      ? fullName.trim().slice(0, 120)
       : safeEmail?.split("@")[0] || "Valued Customer";
 
   // Check if profile exists first
@@ -84,7 +84,8 @@ export async function ensureCustomerProfile(
     .eq("id", userId)
     .maybeSingle();
 
-  if (existing && !selectError) {
+  if (selectError) throw new Error("Unable to read customer profile.");
+  if (existing) {
     return existing as CustomerProfileRow;
   }
 
@@ -105,7 +106,7 @@ export async function ensureCustomerProfile(
     .maybeSingle();
 
   if (insertError) {
-    console.error("ensureCustomerProfile insert error:", insertError);
+    console.error("ensureCustomerProfile insert error:", insertError.code);
   }
 
   if (inserted) {
@@ -121,7 +122,7 @@ export async function ensureCustomerProfile(
     .maybeSingle();
 
   if (freshSelectError) {
-    console.error("ensureCustomerProfile fresh SELECT error:", freshSelectError);
+    console.error("ensureCustomerProfile fresh SELECT error:", freshSelectError.code);
   }
 
   return (freshProfile as CustomerProfileRow) || null;

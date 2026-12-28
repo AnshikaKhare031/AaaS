@@ -4,6 +4,13 @@ import { ensureCustomerProfile } from "@/lib/supabase/server";
 import { getSafeRedirectPath } from "@/lib/auth/redirect";
 
 function resolveCallbackBaseUrl(request: NextRequest, origin: string): string {
+  // Next may normalize 127.0.0.1 to localhost. Keep the local callback
+  // on the exact host that received the session cookies.
+  const localHost = request.headers.get("host");
+  if (localHost && /^(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(localHost) &&
+      ["localhost", "127.0.0.1"].includes(new URL(origin).hostname)) {
+    return new URL(origin).protocol + "//" + localHost;
+  }
   if (process.env.NODE_ENV === "development") {
     return origin;
   }
@@ -40,7 +47,7 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   const rawNext = searchParams.get("next");
-  const next = getSafeRedirectPath(rawNext, "/profile");
+  const next = getSafeRedirectPath(rawNext, "/");
   const error = searchParams.get("error");
   const errorDescription = searchParams.get("error_description");
 
@@ -55,7 +62,7 @@ export async function GET(request: NextRequest) {
     const baseUrl = resolveCallbackBaseUrl(request, origin);
     const redirectUrl = `${baseUrl}${next}`;
 
-    const response = NextResponse.redirect(redirectUrl);
+    const response = NextResponse.redirect(redirectUrl, { status: 303, headers: { "Cache-Control": "private, no-store" } });
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
     const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
@@ -75,7 +82,7 @@ export async function GET(request: NextRequest) {
       });
 
       const { data: exchangeData, error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
-      if (!exchangeError) {
+      if (!exchangeError && exchangeData.session && exchangeData.user) {
         if (exchangeData?.user) {
           const userMeta = exchangeData.user.user_metadata;
           const fullName =
@@ -91,10 +98,10 @@ export async function GET(request: NextRequest) {
         }
         return response;
       }
-      console.error("Auth callback code exchange error:", exchangeError);
+      console.error("Auth callback exchange failed", exchangeError?.code);
     }
 
-    return NextResponse.redirect(`${origin}/login?error=auth-code-error`);
+    return NextResponse.redirect(`${baseUrl}/login?error=auth-code-error&next=${encodeURIComponent(next)}`);
   }
 
   // If there is no code in the query string, this may be an implicit flow redirect
@@ -105,7 +112,7 @@ export async function GET(request: NextRequest) {
 <html>
   <head>
     <meta charset="utf-8">
-    <title>Authenticating | AaaS</title>
+    <title>Authenticating | AasCreation</title>
   </head>
   <body style="margin:0;display:flex;align-items:center;justify-content:center;height:100vh;background:#F8F2E7;color:#25382E;font-family:sans-serif;">
     <div style="text-align:center;">

@@ -1,5 +1,5 @@
 /**
- * Shared contact configuration module for AAAS.
+ * Shared contact configuration module for AasCreation.
  * Centralizes WhatsApp, Instagram, and Contact Email configuration
  * sourced from environment variables with safe fallbacks and normalization.
  */
@@ -8,17 +8,17 @@ function parseWhatsApp(raw?: string) {
   const trimmed = (raw || "").trim();
   const digits = trimmed.replace(/\D/g, "");
 
-  if (!digits) {
+  if (!/^[1-9]\d{7,14}$/.test(digits)) {
     return {
-      number: "917668251162",
-      display: "+91 76682 51162",
+      number: "",
+      display: "WhatsApp unavailable",
       isConfigured: false,
     };
   }
 
   // Format display string if user provided raw digits
   let display = trimmed;
-  if (!trimmed.startsWith("+")) {
+  if (digits.length === 10 || !trimmed.startsWith("+")) {
     if (digits.length === 12 && digits.startsWith("91")) {
       display = `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
     } else if (digits.length === 10) {
@@ -29,7 +29,7 @@ function parseWhatsApp(raw?: string) {
   }
 
   return {
-    number: digits,
+    number: digits.length === 10 ? "91" + digits : digits,
     display,
     isConfigured: true,
   };
@@ -37,9 +37,9 @@ function parseWhatsApp(raw?: string) {
 
 function parseInstagram(raw?: string) {
   const trimmed = (raw || "").trim();
-  const clean = trimmed.replace(/^[@/]+/, "").replace(/\/+$/, "").trim();
+  const clean = trimmed.replace(/^https?:\/\/(?:www\.)?instagram\.com\//i, "").replace(/^[@/]+/, "").replace(/\/+$/, "").trim();
 
-  if (!clean) {
+  if (!/^[a-z0-9._]{1,30}$/i.test(clean)) {
     return {
       username: "aaas.crochets",
       handle: "@aaas.crochets",
@@ -59,9 +59,9 @@ function parseInstagram(raw?: string) {
 function parseEmail(raw?: string) {
   const trimmed = (raw || "").trim();
 
-  if (!trimmed) {
+  if (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(trimmed)) {
     return {
-      email: "hello@aaasatelier.in",
+      email: "",
       isConfigured: false,
     };
   }
@@ -104,6 +104,7 @@ export const contactConfig = {
  * @param text Optional prefilled message.
  */
 export function getWhatsAppLink(text?: string): string {
+  if (!contactConfig.isWhatsAppConfigured) return "/contact";
   const base = `https://wa.me/${contactConfig.whatsAppNumber}`;
   if (!text) return base;
   return `${base}?text=${encodeURIComponent(text)}`;
@@ -114,7 +115,7 @@ export function getWhatsAppLink(text?: string): string {
  * @param productTitle The name/title of the product.
  */
 export function getProductWhatsAppLink(productTitle: string): string {
-  const message = `Hi AaaS! I'm interested in the "${productTitle}". Could you tell me more about it?`;
+  const message = `Hi AasCreation! I'm interested in the "${productTitle}". Could you tell me more about it?`;
   return getWhatsAppLink(message);
 }
 
@@ -129,6 +130,7 @@ export function getInstagramUrl(): string {
  * Returns a mailto: link using the configured contact email with optional subject and body.
  */
 export function getMailtoLink(subject?: string, body?: string): string {
+  if (!contactConfig.isEmailConfigured) return "/contact";
   const params: string[] = [];
   if (subject) params.push(`subject=${encodeURIComponent(subject)}`);
   if (body) params.push(`body=${encodeURIComponent(body)}`);

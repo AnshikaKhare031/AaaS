@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Instagram, Mail, MessageCircle } from "lucide-react";
 import { contactConfig, getWhatsAppLink } from "@/lib/contact";
-import AaaSLogo from "@/components/AaaSLogo";
+import BrandLogo from "@/components/BrandLogo";
 
 export default function Footer() {
   const pathname = usePathname();
@@ -20,10 +20,10 @@ export default function Footer() {
         {/* Brand Information */}
         <div className="md:col-span-2 flex flex-col space-y-4">
           <Link href="/" className="inline-block w-fit">
-            <AaaSLogo variant="inverted" size="md" />
+            <BrandLogo square />
           </Link>
           <p className="text-[#FFF9F2]/80 text-xs sm:text-sm max-w-sm leading-relaxed font-sans font-light">
-            Modern artisan crochet studio meets premium lifestyle boutique. Lovingly crafted heirloom pieces, embroidered fabric pouches, and hand-painted keepsakes.
+            Handmade crochet handbags, keychains and accessories, crafted one stitch at a time in India.
           </p>
           <div className="pt-2 text-xs font-serif italic text-[#B58A58]">
             &ldquo;Thoughtfully crafted by hand, made to cherish.&rdquo;
@@ -67,10 +67,10 @@ export default function Footer() {
           <ul className="space-y-3 text-xs sm:text-sm text-[#FFF9F2]/85 font-sans font-light">
             <li>
               <a
-                href={getWhatsAppLink("Hi AaaS! I'd like to ask about your crochet collections.")}
+                href={getWhatsAppLink("Hi AasCreation! I'd like to ask about your crochet collections.")}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Chat with AaaS on WhatsApp"
+                aria-label="Chat with AasCreation on WhatsApp"
                 className="flex items-center space-x-2.5 hover:text-[#D99B8A] transition-colors duration-200 group"
               >
                 <MessageCircle size={15} className="text-[#FFF9F2] group-hover:text-[#D99B8A] group-hover:scale-110 transition-transform" />
@@ -82,7 +82,7 @@ export default function Footer() {
                 href={contactConfig.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Follow AaaS on Instagram"
+                aria-label="Follow AasCreation on Instagram"
                 className="flex items-center space-x-2.5 hover:text-[#D99B8A] transition-colors duration-200 group"
               >
                 <Instagram size={15} className="text-[#FFF9F2] group-hover:text-[#D99B8A] group-hover:scale-110 transition-transform" />
@@ -91,12 +91,12 @@ export default function Footer() {
             </li>
             <li>
               <a
-                href={`mailto:${contactConfig.supportEmail}`}
-                aria-label="Email AaaS"
+                href={contactConfig.isEmailConfigured ? `mailto:${contactConfig.supportEmail}` : "/contact"}
+                aria-label="Email AasCreation"
                 className="flex items-center space-x-2.5 hover:text-[#D99B8A] transition-colors duration-200 group"
               >
-                <Mail size={15} className="text-[#FFF9F2] group-hover:text-[#D99B8A] group-hover:scale-110 transition-transform" />
-                <span>{contactConfig.supportEmail}</span>
+                <Mail size={15} className="shrink-0 text-[#FFF9F2] group-hover:text-[#D99B8A] group-hover:scale-110 transition-transform" />
+                <span className="min-w-0 [overflow-wrap:anywhere]">{contactConfig.supportEmail || "Contact us"}</span>
               </a>
             </li>
           </ul>
@@ -106,7 +106,7 @@ export default function Footer() {
 
       {/* Bottom Sub-bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 mt-12 md:mt-16 pt-6 border-t border-[#722F37]/50 flex flex-col sm:flex-row justify-between items-center text-[11px] text-[#FFF9F2]/60 font-sans space-y-3 sm:space-y-0">
-        <p>&copy; {currentYear} AaaS Studio. All rights reserved.</p>
+        <p>&copy; {currentYear} AasCreation. All rights reserved.</p>
         <div className="flex flex-wrap gap-4 sm:gap-6 justify-center">
           <Link href="/privacy-policy" className="hover:text-[#D99B8A] transition-colors">Privacy Policy</Link>
           <Link href="/terms-and-conditions" className="hover:text-[#D99B8A] transition-colors">Terms of Service</Link>
