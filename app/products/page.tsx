@@ -66,5 +66,5 @@ export default function ProductsPage() {
 
 async function ProductsContent() {
   const products = await getActiveProductsServer().catch(() => null);
-  return products ? <Catalog products={products} showCategories /> : <CatalogUnavailable />;
+  return products ? <Catalog products={products} /> : <CatalogUnavailable />;
 }
