@@ -23,6 +23,16 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    // Preserve links to retired collections.
+    return [
+      { source: "/crochet", destination: "/products", permanent: false },
+      { source: "/mdf", destination: "/products", permanent: false },
+      { source: "/magnets", destination: "/category/keychains", permanent: false },
+      { source: "/pouches", destination: "/category/accessories", permanent: false },
+      { source: "/rakhis", destination: "/category/accessories", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

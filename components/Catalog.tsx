@@ -3,15 +3,13 @@
 import { useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
-import { AAAS_CATEGORIES, matchesCategory } from "@/lib/constants/categories";
 import type { Product } from "@/types/product";
 import ProductGrid from "./ProductGrid";
 
-export default function Catalog({ products, showCategories = false }: { products: Product[]; showCategories?: boolean }) {
+export default function Catalog({ products }: { products: Product[] }) {
   const params = useSearchParams();
   const input = useRef<HTMLInputElement>(null);
   const query = params.get("q") ?? "";
-  const category = showCategories ? params.get("category") ?? "" : "";
   const sort = params.get("sort") ?? "";
 
   useEffect(() => {
@@ -32,7 +30,6 @@ export default function Catalog({ products, showCategories = false }: { products
 
   const terms = query.toLowerCase().trim().split(/\s+/);
   const results = products.filter(product => {
-    if (category && !matchesCategory(product.category, category)) return false;
     const text = [product.name, product.category, product.description].join(" ").toLowerCase();
     return terms.every(term => text.includes(term));
   });
@@ -48,13 +45,6 @@ export default function Catalog({ products, showCategories = false }: { products
           <input ref={input} type="search" placeholder="Search pieces" aria-label="Search pieces" className="w-full h-full min-w-0"
             value={query} onChange={event => update({ q: event.target.value })}/>
         </label>
-        {showCategories && (
-          <select aria-label="Category" className={`${control} flex-1 sm:flex-none`} value={category}
-            onChange={event => update({ category: event.target.value })}>
-            <option value="">All categories</option>
-            {AAAS_CATEGORIES.map(cat => <option key={cat.slug} value={cat.slug}>{cat.name}</option>)}
-          </select>
-        )}
         <select aria-label="Sort products" className={`${control} flex-1 sm:flex-none`} value={sort}
           onChange={event => update({ sort: event.target.value })}>
           <option value="">Newest first</option>
@@ -64,8 +54,8 @@ export default function Catalog({ products, showCategories = false }: { products
       </div>
       <div className="my-5 flex gap-5 text-sm text-wine">
         <span role="status">{results.length} {results.length === 1 ? "piece" : "pieces"}</span>
-        {(query || category || sort) && <button type="button" className="cursor-pointer underline underline-offset-4" onClick={() => {
-          update({ q: "", category: "", sort: "" }); input.current?.focus();
+        {(query || sort) && <button type="button" className="cursor-pointer underline underline-offset-4" onClick={() => {
+          update({ q: "", sort: "" }); input.current?.focus();
         }}>Reset filters</button>}
       </div>
       {results.length ? <ProductGrid products={results}/> :

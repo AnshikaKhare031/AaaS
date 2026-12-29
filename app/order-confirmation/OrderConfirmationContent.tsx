@@ -16,28 +16,12 @@ import { motion } from "framer-motion";
 import { SHIPPING_FREE_THRESHOLD, SHIPPING_FLAT_CHARGE } from "@/lib/shipping";
 import { getCanonicalCategoryName } from "@/lib/constants/categories";
 
-const LEGACY_CATEGORY_LABELS: Record<string, string> = {
-  crochet: "Handmade Crochet",
-  mdf: "MDF Craft",
-  pouch: "Handmade Pouch",
-  pouches: "Handmade Pouches",
-  magnet: "Crochet Magnet",
-  magnets: "Crochet Magnets",
-  rakhi: "Handmade Rakhi",
-  rakhis: "Handmade Rakhis",
-};
-
 function formatOrderCategory(category?: string | null): string {
   const trimmed = (category || "").trim();
   if (!trimmed) return "Handcrafted";
 
   const canonical = getCanonicalCategoryName(trimmed);
   if (canonical) return canonical;
-
-  const lower = trimmed.toLowerCase();
-  if (LEGACY_CATEGORY_LABELS[lower]) {
-    return LEGACY_CATEGORY_LABELS[lower];
-  }
 
   return trimmed
     .replace(/[-_]+/g, " ")

@@ -21,16 +21,6 @@ export default function CategoryPerformance({ categories }: CategoryPerformanceP
         return "bg-[#722F37]";
       case "Accessories":
         return "bg-[#B58A58]";
-      case "Crochet":
-        return "bg-[#541B1B]";
-      case "MDF Boards":
-        return "bg-[#8B454B]";
-      case "Pouches":
-        return "bg-[#D99B8A]";
-      case "Magnets":
-        return "bg-[#EBCDB8]";
-      case "Rakhis":
-        return "bg-[#9A681D]";
       default:
         return "bg-[#541B1B]";
     }

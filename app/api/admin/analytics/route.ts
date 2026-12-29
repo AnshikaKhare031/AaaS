@@ -134,14 +134,14 @@ export async function GET() {
         const prod = item.product;
         if (!prod) continue;
         
-        const rawCategory = prod.category || "handbags";
-        const categorySlug = getCategorySlug(rawCategory);
-        const resolvedCategory = categorySales[categorySlug] !== undefined ? categorySlug : "accessories";
+        const categorySlug = getCategorySlug(prod.category || "");
+        // Historical items without a current category still count towards overall sales.
+        if (!Object.hasOwn(categorySales, categorySlug)) continue;
         const quantity = item.quantity || 0;
         const price = prod.price || 0;
         const revenue = price * quantity;
         
-        categorySales[resolvedCategory] += revenue;
+        categorySales[categorySlug] += revenue;
         totalPaidItemRevenue += revenue;
       }
     }

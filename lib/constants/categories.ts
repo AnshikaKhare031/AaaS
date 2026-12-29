@@ -2,7 +2,6 @@ export interface CategoryConfig {
   slug: string;
   name: string;
   description: string;
-  heroTagline: string;
 }
 
 export const AAAS_CATEGORIES: CategoryConfig[] = [
@@ -10,43 +9,22 @@ export const AAAS_CATEGORIES: CategoryConfig[] = [
     slug: "handbags",
     name: "Handbags",
     description: "Handmade crochet bags, from drawstring potlis to everyday totes.",
-    heroTagline: "Crochet bags for every day.",
   },
   {
     slug: "keychains",
     name: "Keychains",
     description: "Delicate handcrafted floral, animal, and amigurumi charm keychains.",
-    heroTagline: "Miniature works of art for your daily essentials.",
   },
   {
     slug: "accessories",
     name: "Accessories",
     description: "Handmade hair clips, bows and other crochet accessories.",
-    heroTagline: "Refined handmade accents designed to cherish.",
   },
 ];
 
-export const CATEGORY_MAP: Record<string, CategoryConfig> = AAAS_CATEGORIES.reduce(
-  (acc, cat) => {
-    acc[cat.slug.toLowerCase()] = cat;
-    return acc;
-  },
-  {} as Record<string, CategoryConfig>
-);
-
-/**
- * Get category configuration by slug (case-insensitive).
- */
 export function getCategoryBySlug(slug: string): CategoryConfig | undefined {
-  if (!slug) return undefined;
-  return CATEGORY_MAP[slug.toLowerCase().trim()];
-}
-
-/**
- * Check if a given slug corresponds to a valid canonical AasCreation category.
- */
-export function isValidCategorySlug(slug: string): boolean {
-  return Boolean(getCategoryBySlug(slug));
+  const normalized = slug?.trim().toLowerCase();
+  return AAAS_CATEGORIES.find(category => category.slug === normalized);
 }
 
 /**
@@ -96,20 +74,6 @@ export function matchesCategory(
   productCategory: string | undefined | null,
   targetCategoryOrSlug: string
 ): boolean {
-  if (!productCategory || !targetCategoryOrSlug) return false;
-  const pCat = productCategory.trim().toLowerCase();
-  const target = targetCategoryOrSlug.trim().toLowerCase();
-
-  // Direct match
-  if (pCat === target) return true;
-
-  // Canonical cross-match
-  const targetCanonical = getCanonicalCategoryName(target);
-  const pCanonical = getCanonicalCategoryName(pCat);
-
-  if (targetCanonical && pCanonical) {
-    return targetCanonical === pCanonical;
-  }
-
-  return false;
+  const target = getCanonicalCategoryName(targetCategoryOrSlug);
+  return !!productCategory && !!target && getCanonicalCategoryName(productCategory) === target;
 }
